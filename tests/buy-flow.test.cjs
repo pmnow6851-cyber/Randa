@@ -44,6 +44,19 @@ test('both unlock buttons show the steps and have a nearby status message', () =
   assert.match(page, /Independent tool\. Not affiliated with Activision\./);
 });
 
+test('hero uses an owner-approved coach image placeholder and written caption', () => {
+  const hero = page.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(hero);
+  assert.match(hero, /class="coach-art"/);
+  assert.match(hero, /COACH IMAGE SLOT/);
+  assert.match(hero, /Paul · adult cartoon coach with headset/);
+  assert.match(hero, /Awaiting owner approval/);
+  assert.match(hero, /Alright lad, let's sync that aim\./);
+  assert.doesNotMatch(hero, /<img\b/i);
+  assert.match(page, /@media\(max-width:420px\)/);
+  assert.match(page, /\.coach-row\{[^}]*minmax\(0/);
+});
+
 test('signed-out clicks show the message at the selected button without checkout', async () => {
   const app = harness();
   app.context.renderAccess();
