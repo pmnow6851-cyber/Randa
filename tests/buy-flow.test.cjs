@@ -53,6 +53,7 @@ test('hero uses an owner-approved coach image placeholder and written caption', 
   assert.match(hero, /Awaiting owner approval/);
   assert.match(hero, /Alright lad, let's sync that aim\./);
   assert.doesNotMatch(hero, /<img\b/i);
+  assert.match(page, /\.coach-crosshair\{[^}]*border-radius:50%/);
   assert.match(page, /@media\(max-width:420px\)/);
   assert.match(page, /\.coach-row\{[^}]*minmax\(0/);
 });
