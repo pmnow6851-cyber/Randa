@@ -44,18 +44,23 @@ test('both unlock buttons show the steps and have a nearby status message', () =
   assert.match(page, /Independent tool\. Not affiliated with Activision\./);
 });
 
-test('hero uses an owner-approved coach image placeholder and written caption', () => {
+test('hero and shop use a coach placeholder and written captions', () => {
   const hero = page.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(hero);
   assert.match(hero, /class="coach-art"/);
-  assert.match(hero, /COACH IMAGE SLOT/);
+  assert.match(hero, /PAUL COACH ART/);
+  assert.match(hero, /Image placeholder only/);
   assert.match(hero, /Paul · adult cartoon coach with headset/);
   assert.match(hero, /Awaiting owner approval/);
   assert.match(hero, /Alright lad, let's sync that aim\./);
   assert.doesNotMatch(hero, /<img\b/i);
+  assert.match(page, /Sign in first, then we sort your settings\./);
+  assert.match(page, /No messing — pay once, unlock the lot\./);
+  assert.match(page, /<div id="paywall"[\s\S]*?Locked till paid, lad — that's how it stays\.[\s\S]*?<div id="app"/);
   assert.match(page, /\.coach-crosshair\{[^}]*border-radius:50%/);
   assert.match(page, /@media\(max-width:420px\)/);
   assert.match(page, /\.coach-row\{[^}]*minmax\(0/);
+  assert.match(page, /\.paywall-inner\{position:static/);
 });
 
 test('signed-out clicks show the message at the selected button without checkout', async () => {
