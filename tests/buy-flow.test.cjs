@@ -52,11 +52,12 @@ test('hero and shop use a coach placeholder and written captions', () => {
   assert.match(hero, /Image placeholder only/);
   assert.match(hero, /Paul · adult cartoon coach with headset/);
   assert.match(hero, /Awaiting owner approval/);
-  assert.match(hero, /Alright lad, let's sync that aim\./);
+  assert.match(hero, /Alright, let's sync that aim\./);
   assert.doesNotMatch(hero, /<img\b/i);
   assert.match(page, /Sign in first, then we sort your settings\./);
   assert.match(page, /No messing — pay once, unlock the lot\./);
-  assert.match(page, /<div id="paywall"[\s\S]*?Locked till paid, lad — that's how it stays\.[\s\S]*?<div id="app"/);
+  assert.match(page, /<div id="paywall"[\s\S]*?Locked till paid — that's how it stays\.[\s\S]*?<div id="app"/);
+  assert.doesNotMatch(page, /lad/i);
   assert.match(page, /\.coach-crosshair\{[^}]*border-radius:50%/);
   assert.match(page, /@media\(max-width:420px\)/);
   assert.match(page, /\.coach-row\{[^}]*minmax\(0/);
