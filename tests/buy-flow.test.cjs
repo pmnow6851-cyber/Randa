@@ -25,7 +25,7 @@ function harness({ signedIn = false, paid = false, paymentReady = true } = {}) {
   }
   const context = {
     $, currentUser: signedIn ? { id: 'user', email: 'user@example.test' } : null,
-    isPro: paid, paymentReady, sessionSequence: 0, accessToken: 'session',
+    isPro: paid, paymentReady, sessionSequence: 0, accessToken: 'session', recoveryToken: '',
     CHECKOUT_URL: 'https://example.test/checkout', SUPABASE_KEY: 'public',
     location: { href: 'https://example.test/', assign: (url) => calls.push(url) },
     fetch: async (...args) => { calls.push(args); return { ok: true, json: async () => ({ url: 'https://example.test/stripe' }) }; },
