@@ -51,8 +51,8 @@ function harness({ email = '', location = {}, response = { ok: true, status: 200
     paymentReady: true,
     saveTokens: (tokens) => { tokensCleared = tokens === null; },
     api: async (...args) => { calls.push(args); return response; },
-    clearNotice() {},
-    notice: (message, type) => messages.push({ message, type }),
+    clearAuthNotice() {},
+    authNotice: (message, type) => messages.push({ message, type }),
   };
   vm.createContext(context);
   vm.runInContext(functions.join('\n'), context);
@@ -147,12 +147,13 @@ test('recovery form survives account re-render and expired sessions restore sign
 });
 
 test('startup processes recovery before network requests and skips ordinary session restoration', async () => {
-  const startup = page.match(/^  \(async\(\)=>\{renderAccess\(\);if\(handlePasswordRecovery\(\)\).*$/m)?.[0];
+  const startup = page.match(/^  \(async\(\)=>\{renderAccess\(\);if\(handlePasswordRecovery\(\).*$/m)?.[0];
   assert.ok(startup);
   const calls = [];
   const context = {
     renderAccess: () => calls.push('render'),
     handlePasswordRecovery: () => { calls.push('recovery'); return true; },
+    handleEmailConfirmation: () => { calls.push('confirmation'); return false; },
     checkHealth: async (showNotice) => calls.push(showNotice === false ? 'health-silent' : 'health'),
     restoreSession: async () => calls.push('restore'),
     handleReturn: async () => calls.push('return'),
@@ -162,5 +163,5 @@ test('startup processes recovery before network requests and skips ordinary sess
   calls.length = 0;
   context.handlePasswordRecovery = () => { calls.push('recovery'); return false; };
   await vm.runInNewContext(startup, context);
-  assert.deepEqual(calls, ['render', 'recovery', 'health', 'restore', 'return']);
+  assert.deepEqual(calls, ['render', 'recovery', 'confirmation', 'health', 'restore', 'return']);
 });
