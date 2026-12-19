@@ -6,8 +6,9 @@ const vm = require('node:vm');
 
 const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const testEmail = ['buyer', 'example.test'].join('@');
-const functions = ['sendPasswordReset', 'showExpiredPasswordReset', 'handlePasswordRecovery', 'saveNewPassword']
+const functions = ['sendPasswordReset', 'showExpiredPasswordReset', 'handlePasswordRecovery', 'saveNewPassword', 'renderAccess']
   .map((name) => page.match(new RegExp(`^  (?:async )?function ${name}\\(\\).*$`, 'm'))?.[0]);
+const recoveryRedirect = page.match(/const RECOVERY_REDIRECT_URL='([^']+)'/)?.[1];
 
 function harness({ email = '', location = {}, response = { ok: true, status: 200 } } = {}) {
   const elements = {};
@@ -21,6 +22,7 @@ function harness({ email = '', location = {}, response = { ok: true, status: 200
       elements[id] = {
         value: id === 'email' ? email : '',
         disabled: false,
+        querySelector: () => ({}),
         classList: {
           add: (name) => classes.add(name),
           remove: (name) => classes.delete(name),
@@ -41,16 +43,16 @@ function harness({ email = '', location = {}, response = { ok: true, status: 200
       pageLocation.hash = '';
     } },
     URLSearchParams,
-    RECOVERY_REDIRECT_URL: 'https://pmnow6851-cyber.github.io/Randa/',
+    RECOVERY_REDIRECT_URL: recoveryRedirect,
     encodeURIComponent,
     recoveryToken: '',
     currentUser: { id: 'existing-user' },
     isPro: true,
+    paymentReady: true,
     saveTokens: (tokens) => { tokensCleared = tokens === null; },
     api: async (...args) => { calls.push(args); return response; },
     clearNotice() {},
     notice: (message, type) => messages.push({ message, type }),
-    renderAccess: () => element('authForm').classList.toggle('hidden', Boolean(context.currentUser)),
   };
   vm.createContext(context);
   vm.runInContext(functions.join('\n'), context);
@@ -71,7 +73,7 @@ test('reset request requires the email and uses only Supabase Auth with the gene
 
   const app = harness({ email: testEmail });
   await app.context.sendPasswordReset();
-  assert.match(app.calls[0][0], /^\/auth\/v1\/recover\?redirect_to=/);
+  assert.equal(app.calls[0][0], '/auth/v1/recover?redirect_to=' + encodeURIComponent('https://pmnow6851-cyber.github.io/Randa/'));
   assert.equal(app.calls[0][1].method, 'POST');
   assert.deepEqual(JSON.parse(app.calls[0][1].body), { email: testEmail });
   assert.equal(app.messages.at(-1).message, 'Reset email sent. Check your inbox and spam.');
@@ -123,4 +125,42 @@ test('expired recovery links show a plain retry message and discard the URL toke
   assert.equal(app.pageLocation.hash, '');
   assert.equal(app.messages.at(-1).message, 'Link expired. Request a new one.');
   assert.equal(app.messages.at(-1).type, 'bad');
+});
+
+test('recovery form survives account re-render and expired sessions restore sign-in', async () => {
+  const app = harness({
+    location: { hash: '#access_token=recovery-token&type=recovery' },
+    response: { ok: false, status: 401 },
+  });
+  app.context.currentUser = null;
+  app.context.isPro = false;
+  assert.equal(app.context.handlePasswordRecovery(), true);
+  app.context.renderAccess();
+  assert.equal(app.element('authForm').classList.contains('hidden'), true);
+  assert.equal(app.element('passwordResetForm').classList.contains('hidden'), false);
+  assert.equal(app.element('app').classList.contains('show'), false);
+  app.element('newPassword').value = 'a-new-password';
+  await app.context.saveNewPassword();
+  assert.equal(app.element('authForm').classList.contains('hidden'), false);
+  assert.equal(app.element('passwordResetForm').classList.contains('hidden'), true);
+  assert.equal(app.messages.at(-1).message, 'Link expired. Request a new one.');
+});
+
+test('startup processes recovery before network requests and skips ordinary session restoration', async () => {
+  const startup = page.match(/^  \(async\(\)=>\{renderAccess\(\);if\(handlePasswordRecovery\(\)\).*$/m)?.[0];
+  assert.ok(startup);
+  const calls = [];
+  const context = {
+    renderAccess: () => calls.push('render'),
+    handlePasswordRecovery: () => { calls.push('recovery'); return true; },
+    checkHealth: async (showNotice) => calls.push(showNotice === false ? 'health-silent' : 'health'),
+    restoreSession: async () => calls.push('restore'),
+    handleReturn: async () => calls.push('return'),
+  };
+  await vm.runInNewContext(startup, context);
+  assert.deepEqual(calls, ['render', 'recovery', 'health-silent']);
+  calls.length = 0;
+  context.handlePasswordRecovery = () => { calls.push('recovery'); return false; };
+  await vm.runInNewContext(startup, context);
+  assert.deepEqual(calls, ['render', 'recovery', 'health', 'restore', 'return']);
 });

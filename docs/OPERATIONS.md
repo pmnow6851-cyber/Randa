@@ -103,3 +103,7 @@ Treat cosmetic issues as lower priority.
 ## Recovery rule
 
 For any P0 incident, preserve evidence, stop further automated production changes, identify the last known-good commit, and follow `docs/RECOVERY-RUNBOOK.md`.
+
+## Password reset configuration
+
+The app requests password reset redirects to `https://pmnow6851-cyber.github.io/Randa/`. If reset emails lead to localhost or another invalid address, the owner should check the production Supabase Auth URL configuration: set the Site URL to the canonical app and allow that exact URL as a redirect. Check that the reset-password email template uses Supabase's `{{ .ConfirmationURL }}` rather than a hard-coded localhost or Site URL link. These provider settings require owner approval and are not changed by this repository.
