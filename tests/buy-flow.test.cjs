@@ -40,27 +40,31 @@ test('both unlock buttons show the steps and have a nearby status message', () =
   for (const [button, status] of [['buyBtn', 'buyMessage'], ['paywallBuyBtn', 'paywallBuyMessage']]) {
     assert.match(page, new RegExp(`1 Sign in — 2 Pay £9\\.99 — 3 Unlock</p><button id="${button}"[^>]*>UNLOCK AIM SYNC • £9\\.99</button><p id="${status}"[^>]*role="status"`));
   }
-  assert.match(page, /Your aim isn't bad\.<br>It's unsynced\./);
+  assert.match(page, /class="brand-line">Your aim isn't bad\. It's unsynced\.<\/p>/);
   assert.match(page, /Independent tool\. Not affiliated with Activision\./);
 });
 
-test('hero and shop use a coach placeholder and written captions', () => {
+test('hero uses a poster design and approved copy without placeholder art', () => {
   const hero = page.match(/<section class="hero">([\s\S]*?)<\/section>/)?.[1];
   assert.ok(hero);
-  assert.match(hero, /class="coach-art"/);
-  assert.match(hero, /PAUL COACH ART/);
-  assert.match(hero, /Image placeholder only/);
-  assert.match(hero, /Paul · adult cartoon coach with headset/);
-  assert.match(hero, /Awaiting owner approval/);
+  assert.match(hero, /<h1>AIM SYNC<\/h1>/);
+  assert.match(hero, /class="poster-art"/);
+  assert.match(hero, /class="crosshair-ring/);
+  assert.match(hero, /<svg class="controller"/);
+  assert.match(hero, /AIM SYNC ✦/);
+  assert.match(hero, /TARGET LOCK ◎/);
   assert.match(hero, /Alright, let's sync that aim\./);
   assert.doesNotMatch(hero, /<img\b/i);
+  assert.doesNotMatch(hero, /PAUL COACH ART|placeholder|Awaiting owner approval|cartoon coach/i);
+  assert.match(hero, /Your aim isn't bad\. It's unsynced\./);
+  assert.match(hero, /Independent tool\. Not affiliated with Activision\./);
   assert.match(page, /Sign in first, then we sort your settings\./);
   assert.match(page, /No messing — pay once, unlock the lot\./);
-  assert.match(page, /<div id="paywall"[\s\S]*?Locked till paid — that's how it stays\.[\s\S]*?<div id="app"/);
+  assert.match(page, /<div id="paywall"[\s\S]*?Your synced settings unlock after payment\.[\s\S]*?<h3>PAID ACCESS REQUIRED<\/h3>[\s\S]*?<div id="app"/);
   assert.doesNotMatch(page, /lad/i);
-  assert.match(page, /\.coach-crosshair\{[^}]*border-radius:50%/);
+  assert.match(page, /\.crosshair-ring\{[^}]*border-radius:50%/);
   assert.match(page, /@media\(max-width:420px\)/);
-  assert.match(page, /\.coach-row\{[^}]*minmax\(0/);
+  assert.match(page, /\.poster-art\{[^}]*width:min\(100%,360px\)/);
   assert.match(page, /\.paywall-inner\{position:static/);
 });
 
