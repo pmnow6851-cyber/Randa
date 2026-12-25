@@ -90,6 +90,9 @@ test('signed-in checkout and verified access keep their existing gates', async (
   const app = harness({ signedIn: true });
   app.context.renderAccess();
   await app.context.startCheckout({ currentTarget: app.$('buyBtn') });
+  assert.equal(app.calls.length, 0, 'no checkout without consent');
+  app.$('consentBuy').checked = true;
+  await app.context.startCheckout({ currentTarget: app.$('buyBtn') });
   assert.equal(app.calls.length, 2);
   assert.equal(app.calls[0][0], 'https://example.test/checkout');
   assert.equal(app.calls[1], 'https://example.test/stripe');
