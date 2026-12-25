@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const renderAccess = page.match(/  function renderAccess\(\).*$/m)[0];
+const setConsent = page.match(/  function setConsent\(on\).*$/m)[0];
 const startCheckout = page.match(/  async function startCheckout\(event\).*$/m)[0];
 const message = 'Sign in or create an account first — then tap UNLOCK AIM SYNC • £9.99 to pay';
 
@@ -16,7 +17,8 @@ function harness({ signedIn = false, paid = false, paymentReady = true } = {}) {
     if (!elements[id]) {
       const classes = new Set();
       elements[id] = {
-        id, textContent: '', disabled: false,
+        id, textContent: '', disabled: false, checked: false, focused: false,
+        focus() { this.focused = true; },
         classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name), contains: (name) => classes.has(name) },
         querySelector: () => ({}),
       };
@@ -32,7 +34,7 @@ function harness({ signedIn = false, paid = false, paymentReady = true } = {}) {
     clearNotice() {}, notice() {}, snack() {},
   };
   vm.createContext(context);
-  vm.runInContext(`${renderAccess}\n${startCheckout}`, context);
+  vm.runInContext(`${renderAccess}\n${setConsent}\n${startCheckout}`, context);
   return { context, elements, calls, $ };
 }
 
@@ -89,6 +91,7 @@ test('signed-out clicks show the message at the selected button without checkout
 test('signed-in checkout and verified access keep their existing gates', async () => {
   const app = harness({ signedIn: true });
   app.context.renderAccess();
+  app.context.setConsent(true);
   await app.context.startCheckout({ currentTarget: app.$('buyBtn') });
   assert.equal(app.calls.length, 2);
   assert.equal(app.calls[0][0], 'https://example.test/checkout');
@@ -99,9 +102,36 @@ test('signed-in checkout and verified access keep their existing gates', async (
   paid.context.renderAccess();
   assert.equal(paid.$('app').classList.contains('show'), true);
   assert.equal(paid.$('buyBtn').disabled, true);
+  assert.equal(paid.$('buyConsentRow').classList.contains('hidden'), true);
 
   const unavailable = harness({ paymentReady: false });
   unavailable.context.renderAccess();
   assert.equal(unavailable.$('buyBtn').disabled, true);
   assert.equal(unavailable.$('paywallBuyBtn').disabled, true);
+});
+
+test('both buy buttons need the instant-access box ticked before checkout starts', async () => {
+  const wording = 'I want my settings straight away. I understand that once they unlock, I lose my 14-day right to cancel.';
+  assert.equal(page.split(wording).length - 1, 2);
+  for (const [button, box, status] of [['buyBtn', 'buyConsent', 'buyMessage'], ['paywallBuyBtn', 'paywallConsent', 'paywallBuyMessage']]) {
+    const tag = page.match(new RegExp(`<input id="${box}"[^>]*>`))[0];
+    assert.match(tag, /type="checkbox"/);
+    assert.doesNotMatch(tag, /\bchecked\b/);
+
+    const app = harness({ signedIn: true });
+    app.context.renderAccess();
+    await app.context.startCheckout({ currentTarget: app.$(button) });
+    assert.match(app.$(status).textContent, /Tick the box above first/);
+    assert.equal(app.$(box).focused, true);
+    assert.equal(app.calls.length, 0);
+
+    app.context.setConsent(true);
+    assert.equal(app.$(status).textContent, '');
+    await app.context.startCheckout({ currentTarget: app.$(button) });
+    assert.equal(app.calls.at(-1), 'https://example.test/stripe');
+  }
+});
+
+test('signing out clears the tick so the next person must agree themselves', () => {
+  assert.match(page, /function clearSessionView\(\)\{setConsent\(false\);/);
 });
