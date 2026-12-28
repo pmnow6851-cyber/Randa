@@ -75,7 +75,7 @@ Do not log:
 
 ## Privacy audit boundary
 
-`scripts/randa_audit.py` scans the repository for PII-like literals and high-risk secret patterns. It deliberately does not download the production customer database.
+`scripts/randa_audit.py` scans the repository for PII-like literals and high-risk secret patterns. It deliberately does not download the production customer database. Placeholder addresses on reserved documentation domains and CSS hex colours are ignored; personal emails, UK postcodes, and UK mobile numbers are still flagged.
 
 Database privacy controls should remain server-side. Any future server-side privacy scanner must:
 1. run inside the trusted backend boundary
