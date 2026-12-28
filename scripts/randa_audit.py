@@ -58,10 +58,19 @@ OUTBOUND_MONEY_PATTERNS = {
 EMAIL_RE = re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.I)
 UK_PHONE_RE = re.compile(r"(?<!\d)(?:\+44\s?7\d{3}|07\d{3})[\s-]?\d{3}[\s-]?\d{3}(?!\d)")
 UK_POSTCODE_RE = re.compile(r"\b(?:GIR\s?0AA|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})\b", re.I)
+CSS_HEX_COLOUR_RE = re.compile(r"^[0-9A-Fa-f]{6}$")
 
 TEXT_EXCLUDED_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".ico", ".zip"}
 PII_SCAN_EXCLUDES = set()
-TRUSTED_EMAIL_SUFFIXES = ("@example.com", "@users.noreply.github.com")
+TRUSTED_EMAIL_SUFFIXES = (
+    "@example.com",
+    "@example.org",
+    "@example.net",
+    "@example.test",
+    "@users.noreply.github.com",
+)
+# RFC 2606 / RFC 6761 reserved documentation and testing domains.
+TRUSTED_EMAIL_DOMAIN_SUFFIXES = (".test", ".example", ".invalid", ".localhost")
 PUBLIC_CONTACT_EMAIL_HASHES = {"support.html": {"f0b52beb11dab90c5140ca9fae605391bb169b34e992a6e83758399b2a0429c4"}}
 
 FORBIDDEN_TRACKED_NAME_PATTERNS = (
@@ -228,25 +237,49 @@ def check_secrets(results):
     results.append(("High-risk secret scan", not hits, "No high-risk secrets found" if not hits else "; ".join(hits)))
 
 
+def is_trusted_email(email, rel=""):
+    lowered = email.lower()
+    if lowered.endswith(TRUSTED_EMAIL_SUFFIXES):
+        return True
+    domain = lowered.rsplit("@", 1)[-1] if "@" in lowered else ""
+    if domain and any(domain == suffix[1:] or domain.endswith(suffix) for suffix in TRUSTED_EMAIL_DOMAIN_SUFFIXES):
+        return True
+    email_hash = hashlib.sha256(lowered.encode("utf-8")).hexdigest()
+    return email_hash in PUBLIC_CONTACT_EMAIL_HASHES.get(rel, set())
+
+
+def is_css_hex_colour_match(text, match):
+    """CSS hex colours such as #d934ba can resemble UK postcodes."""
+    if match.start() == 0 or text[match.start() - 1] != "#":
+        return False
+    compact = re.sub(r"\s+", "", match.group(0))
+    return bool(CSS_HEX_COLOUR_RE.fullmatch(compact))
+
+
+def pii_hits_in_text(rel, text):
+    hits = []
+    for email in EMAIL_RE.findall(text):
+        if is_trusted_email(email, rel):
+            continue
+        hits.append(f"email literal in {rel}")
+        break
+    if UK_PHONE_RE.search(text):
+        hits.append(f"UK phone-like literal in {rel}")
+    for match in UK_POSTCODE_RE.finditer(text):
+        if is_css_hex_colour_match(text, match):
+            continue
+        hits.append(f"UK postcode-like literal in {rel}")
+        break
+    return hits
+
+
 def check_pii_literals(results):
     hits = []
     for path, text in tracked_text_files():
         rel = str(path.relative_to(ROOT))
         if rel in PII_SCAN_EXCLUDES or rel.startswith("DAILY_AUDIT_REPORT") or rel == "audit-log.md":
             continue
-        for email in EMAIL_RE.findall(text):
-            lowered = email.lower()
-            email_hash = hashlib.sha256(lowered.encode("utf-8")).hexdigest()
-            if lowered.endswith(TRUSTED_EMAIL_SUFFIXES):
-                continue
-            if email_hash in PUBLIC_CONTACT_EMAIL_HASHES.get(rel, set()):
-                continue
-            hits.append(f"email literal in {rel}")
-            break
-        if UK_PHONE_RE.search(text):
-            hits.append(f"UK phone-like literal in {rel}")
-        if UK_POSTCODE_RE.search(text):
-            hits.append(f"UK postcode-like literal in {rel}")
+        hits.extend(pii_hits_in_text(rel, text))
     results.append(("Repository PII-literal scan", not hits, "No unexpected PII-like literals found" if not hits else "; ".join(sorted(set(hits)))))
 
 
