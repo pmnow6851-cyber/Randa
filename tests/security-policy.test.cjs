@@ -21,7 +21,7 @@ test('secondary pages carry matching CSP and referrer policy',()=>{
     assert.ok(csp.includes("object-src 'none'"),rel+' missing CSP object-src');
     for(const m of html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g))
       assert.ok(csp.includes("'sha256-"+crypto.createHash('sha256').update(m[1]).digest('base64')+"'"),rel+' needs an updated script hash');
-    if(!/<script[\s>]/.test(html))
+    if(!html.toLowerCase().includes('<script'))
       assert.ok(csp.includes("script-src 'none'"),rel+' should block scripts');
   }
   assert.doesNotMatch(read('warm-up.html'),/maximum-scale\s*=\s*1|user-scalable\s*=\s*no/);
