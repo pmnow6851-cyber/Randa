@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const testEmail = ['buyer', 'example.test'].join('@');
-const functions = ['sendPasswordReset', 'showExpiredPasswordReset', 'handlePasswordRecovery', 'saveNewPassword', 'renderAccess']
+const functions = ['sendPasswordReset', 'showResend', 'resendConfirmation', 'showExpiredEmailLink', 'showExpiredPasswordReset', 'handlePasswordRecovery', 'saveNewPassword', 'renderAccess']
   .map((name) => page.match(new RegExp(`^  (?:async )?function ${name}\\(\\).*$`, 'm'))?.[0]);
 const recoveryRedirect = page.match(/const RECOVERY_REDIRECT_URL='([^']+)'/)?.[1];
 
@@ -116,15 +116,41 @@ test('recovery link sets a new password through Supabase Auth and returns to sig
   assert.equal(app.messages.at(-1).message, 'Password reset. Return to the shop and sign in.');
 });
 
-test('expired recovery links show a plain retry message and discard the URL token', () => {
+test('expired email links explain both next steps, offer resend and discard the URL token', () => {
   const app = harness({
     location: { hash: '#error=access_denied&error_code=otp_expired' },
   });
-  app.context.handlePasswordRecovery();
+  app.context.currentUser = null;
+  app.element('resendBtn').classList.add('hidden');
+  assert.equal(app.context.handlePasswordRecovery(), true);
   assert.equal(app.context.recoveryToken, '');
   assert.equal(app.pageLocation.hash, '');
-  assert.equal(app.messages.at(-1).message, 'Link expired. Request a new one.');
+  assert.match(app.messages.at(-1).message, /expired or was already used.*signing in first.*RESEND CONFIRMATION EMAIL.*Forgot password/);
+  assert.equal(app.element('resendBtn').classList.contains('hidden'), false);
+  assert.equal(app.element('authForm').classList.contains('hidden'), false);
   assert.equal(app.messages.at(-1).type, 'bad');
+});
+
+test('resend uses Supabase Auth, needs an email and never reveals whether an account exists', async () => {
+  const missing = harness();
+  await missing.context.resendConfirmation();
+  assert.equal(missing.calls.length, 0);
+  assert.match(missing.messages.at(-1).message, /^Enter your email first/);
+
+  const app = harness({ email: testEmail });
+  await app.context.resendConfirmation();
+  assert.equal(app.calls[0][0], '/auth/v1/resend?redirect_to=' + encodeURIComponent('https://pmnow6851-cyber.github.io/Randa/'));
+  assert.deepEqual(JSON.parse(app.calls[0][1].body), { type: 'signup', email: testEmail });
+  assert.match(app.messages.at(-1).message, /^If this email still needs confirming/);
+  assert.equal(app.element('resendBtn').disabled, false);
+
+  for (const [status, expected] of [[429, /wait a minute/], [500, /Could not send/]]) {
+    const failed = harness({ email: testEmail, response: { ok: false, status } });
+    await failed.context.resendConfirmation();
+    assert.match(failed.messages.at(-1).message, expected);
+    assert.doesNotMatch(failed.messages.at(-1).message, /registered|account exists|not found/i);
+    assert.equal(failed.element('resendBtn').disabled, false);
+  }
 });
 
 test('recovery form survives account re-render and expired sessions restore sign-in', async () => {
