@@ -18,6 +18,7 @@ function harness({ response = { ok: true, json: async () => ({ id: 'user' }) }, 
     sessionSequence: 0, currentUser: null, isPro: false,
     api: async (...args) => { calls.push(args); if (response instanceof Error) throw response; return response; },
     saveTokens: (data) => calls.push(['tokens', data]),
+    showResend: () => calls.push(['resend']),
     getUser: async () => user,
     checkEntitlement: async () => { if (entitlement instanceof Error) throw entitlement; context.isPro = entitlement; },
     renderAccess: () => calls.push(['render']),
@@ -42,6 +43,7 @@ test('sign-up requests the canonical redirect and explains confirmation without 
   assert.equal(app.calls[0][0], '/auth/v1/signup?redirect_to=' + encodeURIComponent('https://pmnow6851-cyber.github.io/Randa/'));
   assert.deepEqual(JSON.parse(app.calls[0][1].body), { email: 'buyer@example.test', password: 'strong-password' });
   assert.match(app.messages.at(-1).message, /confirmation email.*already registered/i);
+  assert.ok(app.calls.some(([name]) => name === 'resend'));
   assert.equal(app.elements.signUpBtn.disabled, false);
   assert.equal(app.context.isPro, false);
 });
@@ -89,6 +91,7 @@ test('auth errors and network failures have plain messages', async () => {
     await app.context.signIn();
     assert.match(app.messages.at(-1).message, expected);
     assert.equal(app.messages.at(-1).type, 'bad');
+    assert.equal(app.calls.some(([name]) => name === 'resend'), code === 'email_not_confirmed');
   }
   const short = harness();
   short.elements.password.value = 'short';
