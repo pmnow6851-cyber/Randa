@@ -49,6 +49,7 @@ function harness({ email = '', location = {}, response = { ok: true, status: 200
     currentUser: { id: 'existing-user' },
     isPro: true,
     paymentReady: true,
+    healthChecked: true,
     saveTokens: (tokens) => { tokensCleared = tokens === null; },
     api: async (...args) => { calls.push(args); return response; },
     clearAuthNotice() {},

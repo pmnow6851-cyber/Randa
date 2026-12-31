@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zrvKAxlrfgyzrzWKO5a8BaR/R2XLuVVUGNqt1nZAvM8='; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src https://nnlckidhrsnodjulydpd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Sync HQ | RANDA.MKCOOL Aim Sync</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<style>
+:root{color-scheme:dark;--bg:#0b0a1a;--deep:#15122e;--panel:#241e4e;--line:#463c86;--ink:#f6f3ff;--dim:#beb7e0;--cy:#00e5ff;--pk:#ff4fd8;--cut:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:500 16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;padding-bottom:92px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:46px;touch-action:manipulation}
+input:not([type=range]):not([type=file]),select{width:100%;background:var(--deep);border:2px solid var(--line);padding:10px 12px;min-height:48px;border-radius:0}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font-size:23px;line-height:1.15;font-weight:700}h3{font-size:18px;line-height:1.2}
+.wrap{max-width:760px;margin:auto;padding:0 16px}.dim{color:var(--dim);font-size:14px}
+.go{background:var(--cy);color:#04141a;font-weight:700;padding:12px 18px;clip-path:var(--cut)}
+.alt{background:var(--panel);padding:12px 16px;clip-path:var(--cut);font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}.full{width:100%}
+section{padding-block:22px}section>*+*{margin-top:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:10px}
+header b{font-size:21px;color:var(--cy);line-height:1.1}header b span{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.hd{display:flex;align-items:center;gap:16px}.hd a{font-size:14px;min-height:46px;display:grid;place-items:center}
+#gate{padding-block:15vh}#gate h1{font-size:34px;line-height:1.05;margin-bottom:12px}#gate p{margin-bottom:22px;max-width:34ch}#gate .go{display:inline-grid;place-items:center;min-height:52px;text-decoration:none;color:#04141a}
+#snd{background:none;color:var(--dim);font-size:14px;padding:4px 0}
+#view{position:relative;height:clamp(280px,46vh,420px);background:#191544;overflow:hidden;user-select:none;-webkit-user-select:none}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view.live{height:min(66vh,600px)}
+#view:fullscreen,#view.fs{position:fixed;inset:0;height:100dvh;width:100%;z-index:9}
+#hud{position:absolute;inset:12px 16px auto;display:flex;justify-content:space-between;gap:10px;pointer-events:none;font-weight:700;text-shadow:0 1px 4px #000}
+#tip{position:absolute;inset:auto 16px 12px;text-align:center;font-size:15px;pointer-events:none;text-shadow:0 1px 5px #000}
+#title{position:absolute;left:0;right:0;bottom:18px;pointer-events:none;text-shadow:0 2px 10px #0b0a1a}
+#title h1{font-size:clamp(34px,10vw,52px);line-height:1;font-weight:700;max-width:11ch}
+.pb{position:absolute;transform:translate(-50%,-50%);border-radius:50%;font-weight:700;font-size:13px;line-height:1;touch-action:none;padding:0;min-height:0;display:grid;place-items:center;background:#0b0a1a99;border:2px solid #ffffffaa;color:#fff}
+.pb.f{background:#ff4fd8dd;color:#1c0417;border-color:#fff}.pb[aria-pressed=true]{background:var(--cy);color:#04141a}
+.pb.st i{width:40%;height:40%;border-radius:50%;background:#ffffffcc;pointer-events:none}
+#ex{position:absolute;top:44px;right:12px;background:#0b0a1acc;padding:4px 12px;font-size:14px;min-height:44px}
+.coach{background:var(--pk);color:#1c0417;font-weight:600;padding-block:11px}
+</style>
+<header class="wrap"><b>SYNC HQ<span>RANDA.MKCOOL AIM SYNC</span></b><span class="hd"><button id="snd" hidden></button><a href="./">Account</a></span></header>
+<div id="gate" class="wrap" role="status"><h1>Checking your access</h1><p>One second.</p></div>
+<div id="hub" hidden>
+<div id="view"><canvas id="cv" aria-label="Practice view. Drag to look around."></canvas><div id="hud"><span id="hl"></span><span id="hr"></span></div>
+<div id="title"><div class="wrap"><h1>Your aim isn't bad. It's unsynced.</h1></div></div><div id="tip"></div><div id="ctl" hidden></div><button id="ex" hidden>Finish</button></div>
+<div class="coach"><p class="wrap" id="coach" role="status"></p></div>
+<style>
+.opts{display:grid;gap:8px;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+.opts button,.chips button{background:var(--deep);border:2px solid var(--line);padding:9px 6px;line-height:1.2;font-weight:600;font-size:15px}
+.opts small{display:block;color:var(--dim);font-size:13px;margin-top:3px;font-weight:500}
+.opts [aria-pressed=true],.chips [aria-pressed=true]{border-color:var(--cy);background:#0c3550}.opts [aria-pressed=true] small{color:#d2f8ff}
+.chips{display:flex;gap:8px;overflow-x:auto}.chips.wr{flex-wrap:wrap}.chips button{flex:none;padding:8px 14px}
+fieldset{border:0;padding:0;margin-inline:0;margin-bottom:0}input[type=file]{width:100%}legend{font-weight:700;padding:0;margin-bottom:8px}
+.sl div{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}.sl output{font-size:30px;color:var(--cy);line-height:1}
+input[type=range]{width:100%;height:44px;accent-color:var(--pk);margin:0}
+.lg>b:last-child{flex:none}.opts[style*='--n:5']{gap:5px}.opts[style*='--n:5'] button{font-size:13px;padding-inline:2px}
+.lg{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.plan button{background:var(--panel);padding:12px 8px;text-align:left;font-weight:700;line-height:1.2}.plan small{display:block;font-weight:500;font-size:13px;color:var(--dim);margin-top:4px}.plan .ok{background:var(--cy);color:#04141a}.plan .ok small{color:#04141a}
+.kit{background:var(--panel);padding:4px 16px}.kit button{display:flex;width:100%;background:none;text-align:left;justify-content:space-between;gap:12px;padding:12px 0;align-items:center;border-bottom:1px solid var(--line)}.kit button:last-child{border:0}.kit b{color:var(--cy);text-align:right}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tools button{background:var(--deep);border:2px solid var(--line);padding:14px 12px;text-align:left;line-height:1.25;font-weight:700}.tools small{display:block;color:var(--dim);font-weight:500;font-size:14px;margin-top:4px}
+</style>
+<main class="wrap"><div id="app"></div>
+<style>
+#prog{height:10px;background:var(--panel)}#prog i{display:block;height:100%;background:var(--cy)}
+.set{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-bottom:1px solid var(--line);padding:8px 2px;min-height:54px}
+.set s{flex:none;width:26px;height:26px;border:2px solid var(--line);text-decoration:none;display:grid;place-items:center;color:#04141a;font-weight:700}.set span{flex:1}.set b{font-size:24px;color:var(--cy)}
+.set[aria-pressed=true] s{background:var(--cy)}
+#one{background:var(--panel);padding:22px 18px;text-align:center;clip-path:var(--cut)}#one .n{font-size:92px;font-weight:700;line-height:1;color:var(--cy);margin:8px 0 16px}
+.big{font-size:34px;font-weight:700;line-height:1.05}.cmp{color:var(--cy);font-weight:600}
+#bar{position:relative;height:74px}#bar i{position:absolute;top:22px;height:22px;background:var(--panel);left:0;right:0}#bar .mid{left:42%;right:42%;background:#0c5f78}#bar span{position:absolute;top:18px;width:10px;height:30px;margin-left:-5px;background:var(--pk)}#bar em{position:absolute;top:50px;font-style:normal;font-size:13px;color:var(--dim)}
+.mt{display:grid;grid-template-columns:112px 1fr 34px;gap:10px;align-items:center;padding:5px 0}.mt i{height:14px;background:var(--panel);display:block}.mt i u{display:block;height:100%;background:var(--cy)}.mt b{text-align:right}
+.slot{border-bottom:1px solid var(--line);padding:12px 0}.slot input{margin-top:6px}
+#lab{position:relative;width:100%;aspect-ratio:16/8.4;background:linear-gradient(#2a1c5c,#7a3590 58%,#130f30 58%);overflow:hidden;touch-action:none}
+#lab .pb{cursor:grab}#lab .pb::after{content:'';position:absolute;inset:-9px;border-radius:50%}#lab .pb.sel{outline:3px solid var(--cy);outline-offset:2px}
+.bad{color:#ff9be8}.good{color:var(--cy)}
+video{width:100%;max-height:60vh;background:#000;display:block}
+#snack{position:fixed;left:16px;right:16px;bottom:88px;max-width:460px;margin:auto;background:#fff;color:#15122e;font-weight:600;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:8}#snack button{background:#15122e;color:#fff;padding:6px 14px}
+nav{position:fixed;inset:auto 0 0;background:var(--deep);border-top:2px solid var(--line);z-index:4;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:grid;grid-template-columns:repeat(5,1fr);max-width:760px;margin:auto}nav button{background:none;padding:8px 2px 9px;font-size:14px;font-weight:600;color:var(--dim)}
+nav svg{display:block;margin:0 auto 2px;width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2}nav [aria-current=page]{color:var(--cy);box-shadow:inset 0 3px var(--cy)}
+footer{font-size:13px;color:var(--dim);padding-bottom:20px}a{color:var(--cy)}
+</style>
+<footer>Generated setups are starting points. Test every one in training first. Independent tool. Not affiliated with Activision, Tencent or TiMi. <a href="./support.html">Help, terms and privacy</a></footer></main>
+<div id="snack" role="status" hidden></div>
+<nav aria-label="Main"><div id="nav"></div></nav>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),num=(v,a,b,d)=>Number.isFinite(+v)?clamp(+v,a,b):d;
+/* ---- data ---- */
+const PICKS=[
+['playstyle','How you play',3,[['aggressive','Aggressive','Push and flick'],['balanced','Balanced','Bit of both'],['tactical','Tactical','Hold and tap']]],
+['mode','What you play',3,[['mp','Multiplayer'],['br','Battle Royale'],['both','Both']]],
+['device','Your screen',2,[['small','Small phone'],['medium','Medium phone'],['large','Large phone'],['tablet','Tablet']]],
+['rotation','Rotation mode',3,[['fixed','Fixed speed'],['speed','Speed accel'],['distance','Distance accel']]],
+['gyro','Gyroscope',3,[['off','Off'],['ads','ADS only'],['always','Always on']]]];
+const SCOPES=['Standard','Red Dot / Holo','ADS','Tactical Scope','3x','4x','6x','8x','Sniper'],ZOOM=[1,1.15,1.25,1.5,2.4,3,4,5,5];
+const ALLSECS=[['camera','Camera'],['firing','Firing'],['gyro','Gyro'],['gfire','Gyro fire'],['view','View']],secs=()=>S.cur.gyro==='off'?ALLSECS.filter(x=>x[0][0]!=='g'):ALLSECS;
+const TABS=[['hq','HQ','M4 11l8-7 8 7v9H4zM10 20v-6h4v6'],['sync','Sync','M4 7h16M4 17h16M9 4v6M15 14v6'],['guns','Guns','M3 8h18v4h-8l-1 3H8l-1 5H4l1-8H3z'],['hud','Buttons','M3 6h18v12H3zM8 10v4M6 12h4M15 11h.1M18 13h.1'],['range','Range','M12 2v6M12 16v6M2 12h6M16 12h6M12 5a7 7 0 1 0 0 14a7 7 0 1 0 0-14']];
+const GUNS={'Assault rifle':['AK-47','AK117','AS VAL','ASM10','BAL-27','BK57','BP50','CR-56 AMAX','DR-H','EM2','FFAR 1','FR .556','Grav','HBRa3','HVK-30','Kilo 141','KN-44','Krig 6','Lachmann 5.56','LK24','M13','M4','Maddox','Man-O-War','Oden','Peacekeeper MK2','RAM-7','Swordfish','Type 19','Type 25'],SMG:['CBR4','Cordite','CX-9','Fennec','FSS Hurricane','GKS','HG 40','LAPA','LC10','MAC-10','MX9','PDW-57','Pharo','PP19 Bizon','PPSh-41','QQ9','QXR','Static-HV','Sten','Switchblade X9','USS 9','VMP'],LMG:['Bruen MK9','Chopper','DP27','Hades','Holger 26','M4LMG','PKM','RPD','S36'],Sniper:['Arctic .50','DL Q33','HDR','Locus','LW3-Tundra','SVD','ZRG 20mm'],Marksman:['3-Line Rifle','Kilo Bolt-Action','LM-S','M21 EBR','SKS','SO-14','Type 63'],Shotgun:['Argus','BY15','HS0405','KRM-262','R9-0','VLK Rogue'],Pistol:['.50 GS','J358','L-CAR 9','MW11','Renetti']};
+/* Range feel per class: ms between shots, kick, drift, magazine, damage, spread, pellets. Our own practice values. */
+const FEEL={'Assault rifle':[92,.34,.34,30,22,.25,1],SMG:[70,.24,.5,32,17,.55,1],LMG:[86,.38,.4,60,22,.35,1],Sniper:[1150,3.2,.5,5,100,0,1],Marksman:[330,1.3,.4,14,52,.05,1],Shotgun:[620,2,.6,8,15,2.4,8],Pistol:[180,.9,.4,12,30,.3,1]};
+const BASE={'Assault rifle':[55,60,60,65,50],SMG:[55,75,80,35,55],LMG:[50,35,35,65,90],Sniper:[45,30,40,95,25],Marksman:[50,48,50,82,35],Shotgun:[40,65,70,20,30],Pistol:[50,80,85,25,30]};
+const METERS=['Recoil control','Aim speed','Movement','Range','Ammo'];
+const SLOTS={Muzzle:[8,-3,0,6,0],Barrel:[7,-6,-4,14,0],Optic:[0,-2,0,3,0],Stock:[-4,10,8,0,0],Perk:[0,5,3,0,0],Laser:[4,8,0,0,0],Underbarrel:[13,-3,-1,0,0],Ammunition:[0,-5,-4,0,24],'Rear grip':[3,8,3,0,0],Trigger:[0,4,0,0,0]};
+const GOALS={'Fast aim':{Stock:'Look for faster ADS time',Laser:'Look for ADS speed or tighter ADS spread','Rear grip':'Look for ADS or sprint-to-fire speed',Perk:'Look for quicker handling',Ammunition:'Small mag upgrade that keeps ADS quick'},'Low recoil':{Muzzle:'Look for vertical recoil control',Barrel:'Look for recoil and bullet spread',Underbarrel:'Look for recoil control','Rear grip':'Look for tighter ADS spread',Ammunition:'Extra rounds, if the kick stays steady'},'Long range':{Barrel:'Look for damage range',Muzzle:'Look for range or recoil control',Optic:'Choose a sight you can track with',Underbarrel:'Look for recoil control',Ammunition:'Look for bullet speed or a bigger mag'},'Run and gun':{Stock:'Look for movement speed while aiming',Laser:'Look for hip-fire accuracy','Rear grip':'Look for sprint-to-fire speed',Perk:'Look for mobility',Ammunition:'Bigger mag for back-to-back fights'}};
+/* Season notes hide themselves on 1 February 2027 so the page never shows stale news. */
+const PATCH=Date.now()>=Date.UTC(2027,1,1)?{}:{'AK-47':['up','More damage with the 5.45 Caliber Ammo'],HBRa3:['up','Aims down sights faster'],LAPA:['up','Longer damage ranges'],DP27:['up','Much quicker reloads'],QQ9:['up','More range on the 10mm 30 round reload'],GKS:['up','Less sideways recoil'],'PDW-57':['up','Tighter spread while aiming'],'Static-HV':['down','Shorter close-range damage'],'LM-S':['new','New marksman rifle on the free Battle Pass']};
+const BTN={stick:['Move'],fireR:['Fire',1],fireL:['Fire',1],ads:['Scope'],jump:['Jump'],crouch:['Crouch'],reload:['Reload']},BN={stick:'Move stick',fireR:'Right fire',fireL:'Left fire',ads:'Scope',jump:'Jump',crouch:'Crouch',reload:'Reload'};
+const LAY={'2 thumbs':{stick:[16,72,118],fireR:[84,60,84],fireL:[-1,24,62],ads:[69,79,56],jump:[93,37,50],crouch:[92,85,48],reload:[54,89,46]},'3 fingers':{stick:[16,72,118],fireR:[84,62,78],fireL:[12,22,66],ads:[69,79,56],jump:[93,37,50],crouch:[92,87,48],reload:[54,89,46]},'4-finger claw':{stick:[16,72,112],fireR:[90,70,70],fireL:[12,22,66],ads:[88,22,60],jump:[74,86,52],crouch:[57,88,48],reload:[70,20,46]}};
+const layout=n=>Object.fromEntries(Object.entries(LAY[n]).map(([k,[x,y,s]])=>[k,x<0?{x:12,y,s,off:true}:{x,y,s,off:false}]));
+/* Symptom, reason, change to make, message */
+const FIX=[
+['past','I swipe past people','Your swipe turns you further than you meant.',c=>({base:c.base*.94}),'Base down 6%'],
+['short','I stop short','You need more turn from the same swipe.',c=>({base:c.base*1.06}),'Base up 6%'],
+['climb','My spray climbs','A higher firing number lets the same thumb pull bring it down further.',c=>({fire:c.fire*1.06}),'Firing up 6%'],
+['shake','My spray wobbles about','Your thumb is over-correcting while you shoot.',c=>({fire:c.fire*.94}),'Firing down 6%'],
+['scope','Scopes feel twitchy','Zoom makes small thumb movements look huge.',c=>({zoom:c.zoom*.92}),'Scopes down 8%'],
+['random','Turning feels random','Acceleration changes your turn with swipe speed or length.',()=>({rotation:'fixed'}),'Rotation set to fixed speed'],
+['edge','People appear from nowhere','A wider view shows more at the sides, but targets look smaller.',c=>({fov:c.fov+5}),'Field of view up 5'],
+['tiny','Far targets look tiny','A narrower view makes them bigger, but you see less at the sides.',c=>({fov:c.fov-5}),'Field of view down 5'],
+['gyro','Gyro is jumpy','Hand shake is moving your aim.',c=>({gy:c.gy*.88}),'Gyro down 12%']];
+const TAGS={past:'Aimed past them',short:'Stopped short',climb:'Spray climbed',scope:'Scope too twitchy',edge:'Never saw them',reload:'Caught reloading',spot:'Bad position'};
+/* ---- state ---- */
+const DEF={base:126,fov:70,mode:'both',device:'medium',rotation:'fixed',playstyle:'balanced',gyro:'off',fire:1,zoom:1,gy:1};
+const plan=g=>Object.keys(GOALS[g]).map(s=>({s,n:''}));
+let S={cur:{...DEF},gun:{cls:'Assault rifle',gun:'AK-47',goal:'Low recoil',slots:plan('Low recoil')},hud:layout('2 thumbs'),lay:'2 thumbs',tab:'hq',vm:'mp',sec:'camera',done:{},pf:[],log:[],ml:[],marks:[],days:{},snd:true,name:'My setup'};
+function clean(d){ // everything that comes from storage or a share code passes through here
+ const o={},c=d.cur||{};o.cur={...DEF,base:Math.round(num(c.base,10,300,126)),fov:Math.round(num(c.fov,51,90,70)),fire:num(c.fire,.5,1.6,1),zoom:num(c.zoom,.4,1.6,1),gy:num(c.gy,.3,1.6,1)};
+ for(const[k,,,l]of PICKS)if(l.some(x=>x[0]===c[k]))o.cur[k]=c[k];
+ const g=d.gun||{},cls=GUNS[g.cls]?g.cls:'Assault rifle',goal=GOALS[g.goal]?g.goal:'Low recoil';let sl=(Array.isArray(g.slots)?g.slots:[]).filter(x=>x&&SLOTS[x.s]).slice(0,5).map(x=>({s:x.s,n:String(x.n||'').slice(0,40)}));sl=sl.filter((x,i)=>sl.findIndex(y=>y.s===x.s)===i);
+ o.gun={cls,goal,gun:String(g.gun||GUNS[cls][0]).slice(0,30),slots:sl.length?sl:plan(goal)};
+ const h=d.hud||{};o.hud=layout('2 thumbs');for(const k in BTN)if(h[k])o.hud[k]={x:num(h[k].x,4,96,50),y:num(h[k].y,6,94,50),s:num(h[k].s,36,150,60),off:!!h[k].off};
+ o.name=String(d.name||'Shared setup').slice(0,24);return o}
+/* ---- account and server ---- */
+const SB='https://nnlckidhrsnodjulydpd.supabase.co',PUB='sb_publishable_0m6qlAuHl3xa1UEhyMtr1Q_Pagypmb9',TK='RANDA_AUTH_TOKEN_V1',RK='RANDA_REFRESH_TOKEN_V1',PK='RANDA_AIM_PROFILE_V5';
+const INPUTS=['base','fov','mode','device','rotation','playstyle','gyro'];
+let tok='',ref='',uid='',open=false,real=null,calcErr='',calcT=0,calcN=0,asked='',failed='',cat=null,build=null,cloud=true;
+const seen=new Map();
+try{tok=sessionStorage.getItem(TK)||'';ref=sessionStorage.getItem(RK)||''}catch(e){}
+async function renew(){if(!ref)return false;try{const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:PUB,'content-type':'application/json'},body:JSON.stringify({refresh_token:ref})});if(!r.ok)return false;const d=await r.json();if(!d.access_token)return false;tok=d.access_token;ref=d.refresh_token||'';sessionStorage.setItem(TK,tok);ref?sessionStorage.setItem(RK,ref):sessionStorage.removeItem(RK);return true}catch(e){return false}}
+let renewing=null;
+async function call(path,o={}){const go=()=>fetch(SB+path,{method:o.method||'GET',headers:{apikey:PUB,authorization:'Bearer '+tok,'content-type':'application/json',...(o.headers||{})},body:o.body?JSON.stringify(o.body):undefined});const was=tok;let r=await go();
+ if(r.status===401){if(tok===was){renewing??=renew().finally(()=>renewing=null);if(!await renewing)return r}r=await go()}return r}
+function gate(title,text,link,retry){open=false;if(run)stop();$('hub').hidden=true;$('snd').hidden=true;const e=$('gate');e.hidden=false;e.innerHTML=`<h1>${esc(title)}</h1><p>${esc(text)}</p>${link?`<a class="go" href="./">${esc(link)}</a>`:''}${retry?'<button class="go" id="again">Try again</button>':''}`;if(retry)$('again').onclick=enter}
+const LOCK=()=>gate('Sync HQ is locked','It comes with Aim Sync: £9.99, one payment. Your aim, gun and buttons in one place.','Unlock Aim Sync');
+const OUT=()=>gate('Sign in first','Sync HQ uses your Aim Sync account.','Go to sign in');
+/* Your numbers come from the protected calculator. This page only holds the answer. */
+const ask=()=>Object.fromEntries(INPUTS.map(k=>[k,S.cur[k]])),fresh=()=>!!real&&real.key===JSON.stringify(ask());
+function want(){if(!open)return;const key=JSON.stringify(ask());if(real&&real.key===key||asked===key||failed===key)return;clearTimeout(calcT);calcErr=failed='';if(seen.has(key)){calcN++;asked='';real=seen.get(key);return}calcT=setTimeout(calc,300)}
+async function calc(){const p=ask(),key=JSON.stringify(p),n=++calcN;asked=key;try{const r=await call('/functions/v1/calculate-aim-sync',{method:'POST',body:p});if(n!==calcN)return;if(r.status===402)return LOCK();if(r.status===401)return OUT();if(!r.ok)throw r.status;const d=await r.json();if(n!==calcN)return;if(!d.multiplayer&&!d.battle_royale)throw 0;real={key,base:p.base,d};seen.set(key,real);if(seen.size>30)seen.delete(seen.keys().next().value)}
+ catch(e){if(n!==calcN)return;failed=key;calcErr=e===429?'That was a lot of changes at once. Wait a minute, then try again.':'Your numbers could not load. Check your connection.'}
+ asked='';if(S.tab==='values')draw();else if(!run)scene()}
+const tableOf=()=>real&&((S.vm==='br'?real.d.battle_royale:real.d.multiplayer)||real.d.multiplayer||real.d.battle_royale),fullOf=()=>{const f=real&&real.d.full_config;return f&&((S.vm==='br'?f.battle_royale:f.multiplayer)||f.multiplayer||f.battle_royale)};
+/* Setups saved to the account, so they follow the player to any phone. */
+const UP={mode:{mp:'Multiplayer',br:'Battle Royale',both:'Both'},device:{small:'Small Phone',medium:'Medium Phone',large:'Large Phone',tablet:'Tablet'},rotation:{fixed:'Fixed Speed',speed:'Speed Acceleration',distance:'Distance Acceleration'},playstyle:{aggressive:'Aggressive',balanced:'Balanced',tactical:'Tactical'},gyro:{off:'Off',ads:'ADS Only',always:'Always On'}};
+const isId=x=>typeof x==='string'&&/^[0-9a-f-]{36}$/i.test(x);
+async function push(p){if(p.id||p.busy)return;p.busy=true;const c=p.cur;try{const r=await call('/rest/v1/aim_configs?select=id',{method:'POST',headers:{prefer:'return=representation'},body:{user_id:uid,name:p.name||'Setup',game_mode:UP.mode[c.mode],device_profile:UP.device[c.device],base_sensitivity:c.base,fov:c.fov,rotation_mode:UP.rotation[c.rotation],playstyle:UP.playstyle[c.playstyle],gyroscope_mode:UP.gyro[c.gyro],config:{cur:p.cur,gun:p.gun,hud:p.hud,name:p.name}}});if(!r.ok)throw 0;p.id=(await r.json())[0].id;cloud=true;if(p.gone)await drop(p)}catch(e){cloud=false}delete p.busy;save();if(S.tab==='saved'&&!document.querySelector('#pn:focus,#im:focus'))draw()}
+async function drop(p){p.gone=true;if(!isId(p.id))return;const id=p.id;p.id=null;try{const r=await call('/rest/v1/aim_configs?id=eq.'+encodeURIComponent(id),{method:'DELETE'});if(!r.ok)throw 0}catch(e){snack('Could not remove it from your account. It may come back.')}}
+async function pull(){try{const r=await call('/rest/v1/aim_configs?select=id,name,config&order=created_at.desc&limit=40');if(!r.ok)throw 0;const got=(await r.json()).filter(x=>x.config&&x.config.cur).map(x=>({...clean({...x.config,name:x.name}),id:x.id})),mine=S.pf.filter(p=>!isId(p.id));S.pf=[...mine,...got];cloud=true;for(const p of mine)await push(p)}catch(e){cloud=false}save();if(S.tab==='saved')draw()}
+/* Named builds come from the protected Gunsmith engine. */
+async function catalog(){try{const r=await call('/functions/v1/generate-gunsmith',{method:'POST',body:{action:'catalog'}});if(r.ok){cat=await r.json();if(S.tab==='guns'&&!document.querySelector('#app input:focus'))draw()}}catch(e){}}
+const known=()=>cat&&cat.weapons.find(w=>w.name===S.gun.gun);
+const slotOf=n=>/Suppressor|Compensator/.test(n)?'Muzzle':/Stock/.test(n)?'Stock':/Laser/.test(n)?'Laser':/\bMag\b/.test(n)?'Ammunition':/Grip Tape/.test(n)?'Rear grip':/Foregrip/.test(n)?'Underbarrel':/Trigger/.test(n)?'Trigger':/^(Sleight of Hand|FMJ|Disable|Speed Up Kill)$/.test(n)?'Perk':'Barrel';
+const FG={close:'Run and gun',balanced:'Low recoil',range:'Long range'};
+async function getBuild(f){const w=known();if(!w)return;const gun=S.gun.gun,mode=S.vm;document.querySelectorAll('[data-rb]').forEach(b=>b.disabled=true);try{const r=await call('/functions/v1/generate-gunsmith',{method:'POST',body:{weapon:w.key,mode,focus:f}});if(r.status===402)return LOCK();if(!r.ok)throw 0;const d=await r.json();if(S.gun.gun!==gun)return;const old=JSON.stringify(S.gun),ob=build;S.gun.goal=FG[f];S.gun.slots=clean({cur:{},gun:{cls:S.gun.cls,gun,goal:FG[f],slots:d.attachments.map(n=>({s:slotOf(n),n}))}}).gun.slots;build={gun,f,b:d.benefit,t:d.tradeoff,m:d.mode_note};draw();snack(d.focus_label+' build loaded.',()=>{S.gun=JSON.parse(old);build=ob;draw()})}catch(e){snack('That build could not load. Try again.');if(S.tab==='guns')draw()}}
+const KEY='RANDA_SYNC_HQ_V1',snap=()=>JSON.parse(JSON.stringify({cur:S.cur,gun:S.gun,hud:S.hud,name:S.name}));
+const arr=x=>Array.isArray(x)?x.slice(0,500):[];
+const absorb=j=>{if(j&&j.cur)S={...S,...j,...clean(j),pf:(Array.isArray(j.pf)?j.pf:[]).slice(0,60).map(x=>({...clean(x),id:isId(x&&x.id)?x.id:null})),log:arr(j.log),ml:arr(j.ml),marks:arr(j.marks).filter(m=>TAGS[m]),days:j.days&&typeof j.days==='object'?j.days:{},done:j.done&&typeof j.done==='object'?j.done:{},tab:TABS.some(t=>t[0]===j.tab)||SUB[j.tab]?j.tab:'hq'}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(PK,JSON.stringify(ask()))}catch(e){}};
+let step=false,res='',selB='fireR',vurl=null,undo=null,sT,imp='',mk='',mwin=true;
+/* Server value, then any "Fix my aim" fine-tuning on top. While a new answer loads, the range keeps the last one in step with your base. */
+const tune=(v,k,i)=>{const c=S.cur;return Math.round(clamp(v*(k==='firing'?c.fire:k==='gyro'||k==='gfire'?c.gy:1)*(i&&i<9?c.zoom:1),1,300))};
+const demo=(k,i)=>{const t=tableOf();if(!t)return S.cur.base;const v=+t[i][k==='firing'?'firing':'camera'];return tune(v*S.cur.base/real.base,k,i)};
+function rows(sec=S.sec){const f=fullOf();if(!f)return[];if(sec==='view')return[...f.rotation.filter(r=>r.label.startsWith('Selected ')).map(r=>[r.label.replace('Selected ',''),r.value]),...f.fov.map(r=>[r.label,r.value]),...f.free_view.map(r=>[r.label,r.value])];
+ return f[{camera:'camera',firing:'firing',gyro:'gyroscope',gfire:'gyroscope_firing'}[sec]].map((r,i)=>[r.label.replace(' Sensitivity',''),Number(r.value)>0&&!(sec[0]==='g'&&S.cur.gyro==='ads'&&!i)?tune(+r.value,sec,i):'Off'])}
+const meters=()=>BASE[S.gun.cls].map((b,i)=>clamp(b+S.gun.slots.reduce((a,x)=>a+SLOTS[x.s][i],0),5,100));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const doneToday=()=>S.days[today()]||{};
+function streak(){const d=new Date();let n=0;const f=()=>{const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),x=S.days[k];return x&&x.track&&x.flick&&x.live};if(!f())d.setDate(d.getDate()-1);while(f()){n++;d.setDate(d.getDate()-1)}return n}
+/* ---- view helpers ---- */
+const press=(on,v,l,sub,a)=>`<button ${a}="${esc(v)}" aria-pressed="${!!on}">${l}${sub?`<small>${sub}</small>`:''}</button>`;
+const sel=(id,l,o,v)=>`<div><label for="${id}" class="dim">${l}</label><select id="${id}">${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></div>`;
+function snack(t,u){const e=$('snack');e.innerHTML='<span></span>'+(u?'<button id="undoB">Undo</button>':'');e.firstChild.textContent=t;e.hidden=false;undo=u||null;clearTimeout(sT);sT=setTimeout(()=>e.hidden=true,6000)}
+const say=t=>$('coach').textContent='Coach Paul: '+t;
+const LINES={hq:"Alright? Let's get you synced.",sync:"Pick how you play, then we'll sort the rest.",guns:'Five attachments. Make every one earn its place.',hud:'Drag the buttons to where your thumbs already go.',range:'This plays with your aim, your gun and your buttons.',values:'Got the game open? Tick them off as you go.',fix:'Tell us what feels off. One change at a time.',clips:"Slow it down and we'll see what happened.",log:'Your own matches beat anyone else\'s settings.',saved:'Found one that feels boss? Save it here.'};
+const SUB={values:'sync',fix:'hq',clips:'hq',log:'hq',saved:'hq'};
+const DR={track:['Follow','15 seconds'],flick:['Flick','8 targets'],live:['Shoot','45 seconds']};
+const dk=(sec,i)=>S.vm+sec+i;
+const setCur=p=>{S.cur=clean({cur:{...S.cur,...p}}).cur;S.done={};if(p.mode&&p.mode!=='both')S.vm=p.mode;draw()};
+function change(p,msg){const old={...S.cur},d=S.done;setCur(p);snack(msg+'.',()=>{S.cur=old;S.done=d;draw()})}
+/* ---- screens ---- */
+const V={
+hq(){const d=doneToday(),n=streak(),g=S.gun;return`<div class="row" style="align-items:baseline"><h2 style="flex:1 0 auto">Today's warm-up</h2><p class="dim" style="text-align:right">${n?`${n} day${n>1?'s':''} in a row`:'About two minutes'}</p></div>
+<div class="plan">${Object.entries(DR).map(([k,[a,b]])=>`<button data-drill="${k}" class="${d[k]?'ok':''}">${a}<small>${d[k]?'Done':b}</small></button>`).join('')}</div>
+<h2>Your setup</h2><div class="kit"><button data-go="sync"><span>Aim</span><b>Base ${S.cur.base}, view ${S.cur.fov}</b></button><button data-go="guns"><span>Gun</span><b>${esc(g.gun)}, ${g.goal.toLowerCase()}</b></button><button data-go="hud"><span>Buttons</span><b>${S.lay}</b></button></div>
+<button class="go full" data-drill="live">Play all three together</button>
+<div class="tools">${[['fix','Fix my aim','Tap what feels wrong'],['clips','Clip review','Slow it right down'],['log','Match log','See what wins for you'],['saved','Saved and shared','Swap setups by code']].map(([t,a,b])=>`<button data-go="${t}">${a}<small>${b}</small></button>`).join('')}</div>
+${Object.keys(PATCH).length?`<h2>Season 11: what changed</h2><p class="dim">Winter Wasteland launched on 9 December 2026. Reported changes, checked 26 December. Exact values in the game may differ.</p>
+<div>${Object.entries(PATCH).map(([k,[t,x]])=>`<div class="lg"><span><b>${k}</b><br><span class="dim">${x}</span></span><b class="${t==='down'?'bad':'good'}">${{up:'Stronger',down:'Weaker',new:'New'}[t]}</b></div>`).join('')}</div>
+<p class="dim">Source: GameMarket.gg season report.</p>`:''}`},
+sync(){const c=S.cur;return`<h2>Aim settings</h2>${[['base','Base sensitivity',10,300],['fov','Field of view',51,90]].map(([k,l,a,b])=>`<div class="sl"><div><label for="${k}">${l}</label><output id="${k}O">${c[k]}</output></div><input type="range" id="${k}" min="${a}" max="${b}" value="${c[k]}"></div>`).join('')}
+${PICKS.map(([k,l,n,o])=>`<fieldset><legend>${l}</legend><div class="opts" style="--n:${n}">${o.map(([v,t,s])=>press(c[k]===v,k+':'+v,t,s,'data-p')).join('')}</div></fieldset>`).join('')}
+<div class="row"><button class="go" data-go="values">See my numbers</button><button class="alt" data-go="range">Feel it in the range</button></div><button class="alt full" data-go="fix">Something feels wrong</button>`},
+values(){if(!secs().some(x=>x[0]===S.sec))S.sec='camera';if(!fresh())return`<h2>Your numbers</h2><p>${calcErr||'Working them out now.'}</p>${calcErr?'<button class="go full" id="reT">Try again</button>':''}`;const c=S.cur,r=rows(),n=r.filter((_,i)=>S.done[dk(S.sec,i)]).length,nx=r.findIndex((_,i)=>!S.done[dk(S.sec,i)]),SECS=secs(),si=SECS.findIndex(x=>x[0]===S.sec);
+return`<h2>Copy these into the game</h2>${c.mode==='both'?`<div class="opts" style="--n:2">${[['mp','Multiplayer'],['br','Battle Royale']].map(([v,l])=>press(S.vm===v,v,l,'','data-m')).join('')}</div>`:''}
+${Number.isFinite(real.d.setup_match)?`<p class="dim">Setup Match ${real.d.setup_match} out of 100. It shows how well your choices fit together, not how good you are.</p>`:''}
+<div class="opts" style="--n:${SECS.length}">${SECS.map(([v,l])=>press(S.sec===v,v,l,'','data-s')).join('')}</div><div id="prog"><i style="width:${n/r.length*100}%"></i></div>
+${step?`<div id="one">${nx<0?`<h2 style="margin-bottom:14px">${SECS[si][1]} all done</h2>${SECS[si+1]?`<button class="go" data-s="${SECS[si+1][0]}">On to ${SECS[si+1][1]}</button>`:(c.gyro==='off'?'<p>That is the lot. Keep gyroscope switched off in the game.</p>':'<p>That is the lot. Try it in training.</p>')}`:`<h2>${r[nx][0]}</h2><p class="n">${r[nx][1]}</p><button class="go full" data-i="${nx}">Entered it, next</button><p class="dim" style="margin-top:10px">${n+1} of ${r.length} in ${SECS[si][1]}</p>`}</div>`:''}
+<div class="row"><button class="go" id="stepB">${step?'Show full list':'Enter one at a time'}</button><button class="alt" id="copyB">Copy all settings</button></div>
+${step?'':`<div>${r.map(([l,v],i)=>{const o=S.done[dk(S.sec,i)];return`<button class="set" data-i="${i}" aria-pressed="${!!o}"><s>${o?'✓':''}</s><span>${l}</span><b>${v}</b></button>`}).join('')}</div>`}`},
+guns(){const g=S.gun,list=GUNS[g.cls],inList=list.includes(g.gun),p=PATCH[g.gun],w=known(),free=Object.keys(SLOTS).filter(s=>(s!=='Trigger'||g.cls==='Pistol')&&!g.slots.some(x=>x.s===s));
+return`<h2>Gunsmith builder</h2><div class="row">${sel('gc','Class',Object.keys(GUNS),g.cls)}${sel('gg','Weapon',[...list,'Other'],inList?g.gun:'Other')}</div>
+${inList?'':`<div><label for="go" class="dim">Weapon name</label><input id="go" maxlength="30" value="${esc(g.gun==='Other'?'':g.gun)}"></div>`}
+${p?`<p><b class="${p[0]==='down'?'bad':'good'}">Season 11, ${{up:'stronger',down:'weaker',new:'new'}[p[0]]}:</b> ${p[1]}</p>`:''}
+${w?`<fieldset><legend>Load a full ${esc(g.gun)} build</legend><div class="opts">${[['close','Close up'],['balanced','Balanced'],['range','Long range']].map(([k,l])=>press(build&&build.gun===g.gun&&build.f===k,k,l,'','data-rb')).join('')}</div>${build&&build.gun===g.gun?`<p style="margin-top:8px">${esc(build.b)} <span class="dim">${esc(build.t)}</span></p>`:''}<p class="dim" style="margin-top:6px">Attachment names from our build list${/^\d{4}\.\d\d\.\d\d/.test(cat.catalog_version)?' dated '+esc(cat.catalog_version.slice(0,10).split('.').reverse().join('/')):''}. Updates can rename or rebalance them, so check in the Gunsmith.</p></fieldset>`:cat?`<p class="dim">Full named builds: ${cat.weapons.map(x=>esc(x.name)).join(', ')}. For anything else, plan the slots below.</p>`:''}
+<fieldset><legend>${w?'Or plan your own':'What do you want from it?'}</legend><div class="opts" style="--n:2">${Object.keys(GOALS).map(k=>press(g.goal===k,k,k,'','data-g')).join('')}</div></fieldset>
+<div>${meters().map((v,i)=>`<div class="mt"><span>${METERS[i]}</span><i><u style="width:${v}%"></u></i><b>${v}</b></div>`).join('')}<p class="dim" style="margin-top:6px">A guide to how slots pull against each other, not in-game stats. These drive how the gun feels in our range.</p></div>
+<div>${g.slots.map((x,i)=>`<div class="slot"><div class="row" style="align-items:center"><div style="flex:3 1 180px"><b>${x.s}</b><br><span class="dim">${GOALS[g.goal][x.s]||'Your own pick for this slot'}</span></div><button class="alt" data-rs="${i}" style="flex:0 0 auto" aria-label="Remove ${x.s}">Remove</button></div><input id="at${i}" data-at="${i}" maxlength="40" value="${esc(x.n)}" placeholder="Attachment name" aria-label="${x.s} attachment name"></div>`).join('')}</div>
+${g.slots.length<5?`<p class="dim">Add a slot (${5-g.slots.length} left)</p><div class="chips wr">${free.map(s=>`<button data-as="${s}">${s}</button>`).join('')}</div>`:''}
+<button class="go full" data-drill="live">Shoot with this build</button>`},
+hud(){const h=S.hud,b=h[selB],c=hudCheck();return`<h2>Button layout</h2><div class="opts">${Object.keys(LAY).map(k=>press(S.lay===k,k,k,'','data-l')).join('')}</div>
+<div id="lab">${labBtns()}</div><p class="dim">F fire, S scope, J jump, C crouch, R reload. Drag one to move it, tap it to resize.</p>
+<div class="sl"><div><label for="bs">${BN[selB]} size</label><output id="bsO">${Math.round(b.s)}</output></div><input type="range" id="bs" min="36" max="150" value="${b.s}"></div>
+<div class="row"><button class="alt" id="offB">${b.off?'Show':'Hide'} ${BN[selB].toLowerCase()}</button><button class="alt" id="mir">Swap left and right</button></div>
+<h3>Layout check</h3><div id="chk">${c}</div><button class="go full" data-drill="live">Try these buttons for real</button><p class="dim">Copy the positions by eye into the game's custom layout screen.</p>`},
+range(){const g=S.log.slice(0,6);return`<div id="res">${res}</div>${run&&run.live?`<h3>Scope</h3><div class="chips">${SCOPES.slice(1).map((n,i)=>press(scope===i+1,i+1,n,'','data-z')).join('')}</div>`:''}
+<h2>Live range</h2><p class="dim">45 seconds with your ${esc(S.gun.gun)}, your aim numbers and your buttons. Headshots do double.</p><div class="row"><button class="go" data-drill="live">Start</button><button class="alt" id="fsB">Start full screen</button></div>
+<h2>Aim test</h2><p class="dim">Swipe onto eight targets. It reads whether you go past or stop short, then offers a better base.</p><button class="alt full" data-drill="flick">Start aim test</button>
+<h2>Tracking</h2><p class="dim">Stay on a moving target for 15 seconds.</p><button class="alt full" data-drill="track">Start tracking</button>
+${g.length?`<h2>Your last runs</h2><div>${g.map(l=>`<div class="lg"><span>${{flick:'Aim test',live:'Live range',track:'Tracking'}[l.k]}, base ${+l.b}</span><b>${word(l)}</b></div>`).join('')}</div>`:''}`},
+fix(){return`<h2>What feels wrong?</h2><p class="dim">Tap one. Then test it before you change anything else.</p><div>${FIX.map(([k,t,w,,m])=>`<div class="lg"><span><b>${t}</b><br><span class="dim">${w}</span></span><button class="alt" data-f="${k}" style="flex:0 0 116px;line-height:1.2;font-size:14px">${m}</button></div>`).join('')}</div><button class="go full" data-drill="live">Test it now</button>`},
+clips(){const t={};S.marks.forEach(m=>t[m]=(t[m]||0)+1);const top=Object.entries(t).sort((a,b)=>b[1]-a[1])[0],f=top&&FIX.find(x=>x[0]===top[0]);
+return`<h2>Clip review</h2><p class="dim">Open a recording from your phone. It plays here and is never uploaded.</p><input type="file" id="vf" accept="video/*" aria-label="Choose a clip">
+<div id="vb" ${vurl?'':'hidden'}><video id="vd" controls playsinline ${vurl?`src="${vurl}"`:''}></video><div class="opts" style="--n:5;margin-top:8px"><button data-v="b">Back</button><button data-v=".25">¼ speed</button><button data-v=".5">½ speed</button><button data-v="1">Normal</button><button data-v="f">Next</button></div></div>
+<h3>Why did you lose that fight?</h3><div class="chips wr">${Object.entries(TAGS).map(([k,l])=>`<button data-t="${k}">${l}${t[k]?' · '+t[k]:''}</button>`).join('')}</div>
+${top?`<p><b>Most common: ${TAGS[top[0]].toLowerCase()}, ${top[1]} of ${S.marks.length}.</b> ${S.marks.length<5?'Tag at least five fights before changing anything.':f?f[2]:top[0]==='reload'?'Get behind cover before you reload, or add an ammo slot to your build.':'This one is about where you stand, not your settings.'}</p>${f&&S.marks.length>=5?`<button class="go full" data-f="${f[0]}">${f[4]}</button>`:''}<button class="alt full" id="clrT">Clear tags</button>`:''}`},
+log(){const by={};S.ml.forEach(m=>{const b=by[m.s]??={n:0,w:0,k:0,d:0};b.n++;b.w+=m.w?1:0;b.k+=m.k;b.d+=m.d});
+return`<h2>Match log</h2><p class="dim">Saved against <b>${esc(S.name)}</b>, base ${S.cur.base}.</p><div class="opts" style="--n:2">${press(mwin,'1','Won','','data-w')}${press(!mwin,'0','Lost','','data-w')}</div><div class="row"><div><label for="mk" class="dim">Kills</label><input id="mk" type="number" inputmode="numeric" min="0" max="200"></div><div><label for="md" class="dim">Deaths</label><input id="md" type="number" inputmode="numeric" min="0" max="200"></div></div><button class="go full" id="addM">Add match</button>
+${S.ml.length?`<h2>Which setup works for you</h2><div>${Object.entries(by).sort((a,b)=>b[1].k/Math.max(1,b[1].d)-a[1].k/Math.max(1,a[1].d)).map(([s,b])=>`<div class="lg"><span><b>${esc(s)}</b><br><span class="dim">${b.n} match${b.n>1?'es':''}, ${Math.round(b.w/b.n*100)}% won${b.n<10?'. Too few to judge yet':''}</span></span><b class="good">${(b.k/Math.max(1,b.d)).toFixed(2)} K/D</b></div>`).join('')}</div><button class="alt full" id="undoM">Remove last match</button>`:''}`},
+saved(){return`<h2>Saved setups</h2><p class="dim">Each one keeps your aim, gun and buttons together. ${cloud?'They are saved to your account, so they work on any phone you sign in on.':'<b>Account saving is not working right now.</b> New ones stay on this phone and upload next time.'}</p><div class="row"><input id="pn" maxlength="24" placeholder="Ranked nights" aria-label="Setup name"><button class="go" id="saveB">Save this setup</button></div>
+<div>${S.pf.map((p,i)=>`<div class="lg"><span><b>${esc(p.name)}</b><br><span class="dim">Base ${p.cur.base}, ${esc(p.gun.gun)}${p.id?'':', this phone only'}</span></span><span class="row" style="flex:0 0 auto;gap:6px;flex-wrap:nowrap"><button class="alt" data-load="${i}" style="flex:none">Use</button><button class="alt" data-del="${i}" style="flex:none">Delete</button></span></div>`).join('')||'<p class="dim">Nothing saved yet.</p>'}</div>
+<h2>Share with your squad</h2><p class="dim">Send the code in any chat. It holds this setup only, nothing about you.</p><button class="go full" id="shB">Copy my share code</button><p id="shT" class="dim" style="overflow-wrap:anywhere;user-select:all" hidden></p>
+<label for="im" class="dim">Got a code from someone?</label><div class="row" style="margin-top:4px"><input id="im" placeholder="Paste it here" autocomplete="off"><button class="alt" id="imB">Open code</button></div>`}
+};
+const word=l=>l.k==='flick'?(Math.abs(l.v)<=8?'On target':Math.abs(+l.v)+'% '+(l.v>0?'past':'short')):+l.v+(l.k==='live'?'% accuracy':'% on target');
+function draw(){if(!open)return;save();want();$('app').innerHTML=`<section>${V[S.tab]()}</section>`;const a=SUB[S.tab]||S.tab;
+ $('nav').innerHTML=TABS.map(([t,l,d])=>`<button data-go="${t}"${t===a?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join('');
+ $('snd').textContent=S.snd?'Sound on':'Sound off';$('view').hidden=!['hq','range','sync'].includes(S.tab);$('title').hidden=S.tab!=='hq'||!!run;if(S.tab==='hud')labWire();scene()}
+function go(t){if(run)stop();S.tab=t;res='';$('snack').hidden=true;say(LINES[t]);idle();draw();scrollTo(0,0)}
+/* ---- button lab ---- */
+const R16=16/8.4;
+const btn=(k,W,H,q,sh)=>{const b=S.hud[k],s=b.s*q;return`<button class="pb${BTN[k][1]?' f':''}${k==='stick'?' st':''}" data-b="${k}" aria-label="${BN[k]}" style="left:${b.x}%;top:${b.y}%;width:${s}px;height:${s}px;font-size:${Math.max(10,Math.min(14,s*.24))}px">${k==='stick'?'<i></i>':sh?BTN[k][0][0]:BTN[k][0]}</button>`};
+const labBtns=()=>Object.keys(BTN).filter(k=>!S.hud[k].off||k===selB).map(k=>btn(k,1,1,labQ(),1)).join('');
+const labQ=()=>Math.min(760,innerWidth-32)/760;
+function hudCheck(){const h=S.hud,on=Object.keys(BTN).filter(k=>!h[k].off),o=[];let hit=[];
+ for(let i=0;i<on.length;i++)for(let j=i+1;j<on.length;j++){const a=h[on[i]],b=h[on[j]];if(Math.hypot((a.x-b.x)*7.6,(a.y-b.y)*7.6/R16)<(a.s+b.s)/2-2)hit.push(BN[on[i]]+' and '+BN[on[j]].toLowerCase())}
+ const L=(g,t)=>o.push(`<div class="lg"><span>${t}</span><b class="${g?'good':'bad'}">${g?'Good':'Look'}</b></div>`);
+ L(!hit.length,hit.length?hit[0]+' overlap':'No buttons overlap');const sm=on.filter(k=>h[k].s<44);L(!sm.length,sm.length?BN[sm[0]]+' is small and easy to miss':'Every button is big enough to hit');
+ const L2=!h.fireL.off||!h.fireR.off&&h.fireR.x<50;L(L2,L2?'You can fire with one hand and aim with the other':'One thumb has to aim and fire. Drag from the fire button, or show left fire');
+ const mid=on.filter(k=>h[k].x>36&&h[k].x<64&&h[k].y<70);L(!mid.length,mid.length?BN[mid[0]]+' covers the middle of your view':'The middle of your view is clear');return o.join('')}
+function labWire(){const lab=$('lab');for(const e of lab.children){e.classList.toggle('sel',e.dataset.b===selB);if(S.hud[e.dataset.b].off)e.style.opacity=.3;
+ e.onpointerdown=v=>{v.preventDefault();const k=e.dataset.b,b=lab.getBoundingClientRect();e.setPointerCapture(v.pointerId);let mvd=false;
+  e.onpointermove=m=>{mvd=true;const o=S.hud[k];o.x=clamp((m.clientX-b.left)/b.width*100,4,96);o.y=clamp((m.clientY-b.top)/b.height*100,6,94);e.style.left=o.x+'%';e.style.top=o.y+'%'};
+  e.onpointerup=e.onpointercancel=()=>{e.onpointermove=null;if(mvd)S.lay='My own';selB=k;draw()}};
+ e.onkeydown=v=>{const m={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-3],ArrowDown:[0,3]}[v.key];if(!m)return;v.preventDefault();const k=e.dataset.b,o=S.hud[k];o.x=clamp(o.x+m[0],4,96);o.y=clamp(o.y+m[1],6,94);S.lay='My own';selB=k;draw();document.querySelector(`#lab [data-b=${k}]`).focus()}}
+ $('bs').oninput=e=>{S.hud[selB].s=+e.target.value;$('bsO').textContent=e.target.value;const x=document.querySelector(`#lab [data-b=${selB}]`);x.style.width=x.style.height=S.hud[selB].s*labQ()+'px'};$('bs').onchange=()=>{S.lay='My own';draw()}}
+/* ---- range ---- */
+const cv=$('cv'),g=cv.getContext('2d');let W=1,H=1,yaw=0,pit=0,mx=0,mz=1,vx=0,vy=0,run=null,ads=false,az=0,scope=1,firing=false,crouch=false,jz=0,jv=0,shotAt=0,flash=0,kick=0,lt=0,cd=0;
+const B=[];{let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;for(let a=-180;a<180;){const w=6+r()*12;B.push([a,w,5+r()*13,r()]);a+=w+r()*3}}
+const wrap=a=>((a+180)%360+360)%360-180,now=()=>performance.now();
+let AC;const boom=(f,t,v)=>{if(!S.snd)return;try{AC??=new(window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*t|0,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),a=AC.createGain();q.frequency.value=f;a.gain.value=v;s.buffer=b;s.connect(q).connect(a).connect(AC.destination);s.start()}catch(e){}};
+const ping=f=>{if(!S.snd||!AC)return;const o=AC.createOscillator(),a=AC.createGain();o.frequency.value=f;a.gain.setValueAtTime(.12,AC.currentTime);a.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.09);o.connect(a).connect(AC.destination);o.start();o.stop(AC.currentTime+.1)};
+const zoomNow=()=>1+(ZOOM[scope]-1)*az;
+function bull(x,y,r){g.fillStyle='#130f30';g.fillRect(x-r*.1,y,r*.2,H);for(const[m,c]of[[1,'#f6f3ff'],[.72,'#ff4fd8'],[.42,'#f6f3ff'],[.18,'#ff4fd8']]){g.fillStyle=c;g.beginPath();g.arc(x,y,r*m,0,7);g.fill()}}
+function dummy(x,y,r,o){ // training dummy, original shape: y is the head centre, r the head radius
+ const hot=o&&o.hit>now();g.fillStyle='#0b0a1a88';g.beginPath();g.ellipse(x,y+r*8.7,r*2.6,r*.5,0,0,7);g.fill();
+ g.fillStyle='#130f30';g.fillRect(x-r*1.15,y+r*5,r*.8,r*3.7);g.fillRect(x+r*.35,y+r*5,r*.8,r*3.7);
+ g.fillStyle=hot?'#fff':'#3a2f86';g.beginPath();g.moveTo(x-r*1.9,y+r*1.5);g.lineTo(x+r*1.9,y+r*1.5);g.lineTo(x+r*1.3,y+r*5.4);g.lineTo(x-r*1.3,y+r*5.4);g.fill();
+ g.fillStyle='#ff4fd8';g.beginPath();g.moveTo(x-r*.9,y+r*1.9);g.lineTo(x+r*.9,y+r*1.9);g.lineTo(x+r*.55,y+r*3.5);g.lineTo(x-r*.55,y+r*3.5);g.fill();
+ g.fillStyle='#231b5c';g.fillRect(x-r*2.6,y+r*1.6,r*.7,r*3);g.fillRect(x+r*1.9,y+r*1.6,r*.7,r*3);
+ g.fillStyle=hot?'#fff':'#5a4bb8';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#00e5ff';g.fillRect(x-r*.75,y-r*.25,r*1.5,r*.42);
+ if(o){g.fillStyle='#0b0a1a';g.fillRect(x-r*2,y-r-11,r*4,5);g.fillStyle='#00e5ff';g.fillRect(x-r*2,y-r-11,r*4*Math.max(0,o.hp)/100,5)}}
+function gunArt(){const c=S.gun.cls,q=Math.min(W*1.1,H*1.5)/400,long={Sniper:1.35,Marksman:1.2,LMG:1.15,SMG:.8,Shotgun:1.1,Pistol:.6}[c]||1,mvs=Math.sin(now()/130)*Math.hypot(vx,vy)*5;
+ g.save();g.translate(W*(.68-.18*az)+mvs,H*(1.02+.1*az)+kick*9*q);g.rotate(-.3*(1-az)-kick*.03);g.scale(q*long,q*long);
+ const P=(col,p)=>{g.fillStyle=col;g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.fill()};
+ P('#0b0a1a',[[-9,-175],[9,-175],[14,-60],[-14,-60]]);P('#2c2560',[[-20,-125],[20,-125],[34,40],[-34,40]]);P('#443a8c',[[-13,-120],[13,-120],[20,40],[-20,40]]);P('#ff4fd8',[[-20,-80],[-15,-80],[-19,40],[-29,40]]);
+ if(c==='Sniper'||c==='Marksman'||scope>2){P('#0b0a1a',[[-17,-100],[17,-100],[23,-20],[-23,-20]]);g.fillStyle='#00e5ff';g.beginPath();g.arc(0,-60,11,0,7);g.fill()}else P('#00e5ff',[[-3,-134],[3,-134],[3,-120],[-3,-120]]);
+ if(firing&&kick>.5){g.fillStyle='#fff3c9';g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5,r=i%2?7:24;g.lineTo(Math.cos(a)*r,-182+Math.sin(a)*r)}g.fill()}g.restore()}
+function scene(){
+ const R=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*R)||cv.height!==Math.round(h*R)){cv.width=Math.round(w*R);cv.height=Math.round(h*R)}
+ W=w;H=h;g.setTransform(R,0,0,R,0,0);const k=w/S.cur.fov*zoomNow()*(w<h*1.2?1.35:1),cx=w/2,cy=h/2,hz=cy+(pit+jz)*k+h*.1,X=(a,d=0)=>cx+wrap(a-yaw-mx*d)*k;
+ let q=g.createLinearGradient(0,hz-h,0,hz);q.addColorStop(0,'#191544');q.addColorStop(.65,'#5b2583');q.addColorStop(1,'#ff5fae');g.fillStyle=q;g.fillRect(0,0,w,h);
+ g.fillStyle='#ffd9ef';g.beginPath();g.arc(X(13),hz-15*k,6*k,0,7);g.fill();
+ for(const[lay,col,sc]of[[1,'#7a3590',1.25],[0,'#2a1c5c',.8]])for(const[a,bw,bh,z]of B){const x=X(a+lay*5,lay?.12:.3),hh=bh*k*sc;if(x>w+90||x+bw*k<-90)continue;g.fillStyle=col;g.fillRect(x,hz-hh,bw*k+1,hh+2);if(!lay){g.fillStyle='#43308a';g.fillRect(x,hz-hh,bw*k*.16,hh);g.fillStyle=z>.5?'#00e5ff':'#ff9be8';for(let j=0;j<3;j++)if((z*10+j|0)%3)g.fillRect(x+bw*k*(.3+j*.2),hz-hh*(.75-j*.17),k*.9,k*.5)}}
+ q=g.createLinearGradient(0,hz,0,h);q.addColorStop(0,'#3a2170');q.addColorStop(1,'#130f30');g.fillStyle=q;g.fillRect(0,hz,w,h);
+ g.strokeStyle='#5c48b0';g.lineWidth=1;g.beginPath();for(let i=-14;i<=14;i++){const o=(i-((yaw+mx)/6%1))*k*3;g.moveTo(cx+o,hz);g.lineTo(cx+o*7,hz+h)}for(let d=6;d<h;d*=1.6){g.moveTo(0,hz+d);g.lineTo(w,hz+d)}g.stroke();
+ const L=run&&run.live?run.L:!run?[{a:-9,p:1.5,r:.95},{a:12,p:2.5,r:.65},{a:27,p:1.7,r:.8}]:[];
+ for(const o of[...L].sort((a,b)=>a.r-b.r)){const x=X(o.a,1),r=o.r*k*mz;if(x>-r*3&&x<w+r*3)dummy(x,cy+(pit+jz-o.p)*k,r,run?o:null)}
+ if(run&&run.t){const x=X(run.t[0]),y=cy+(pit-run.t[1])*k,r=run.r*k;if(x>-r&&x<w+r&&y>-r&&y<h+r)bull(x,y,r);else{const an=Math.atan2(y-cy,x-cx);g.save();g.translate(cx+Math.cos(an)*Math.min(w,h)*.36,cy+Math.sin(an)*Math.min(w,h)*.36);g.rotate(an);g.fillStyle='#ff4fd8';g.beginPath();g.moveTo(16,0);g.lineTo(-8,-11);g.lineTo(-8,11);g.fill();g.restore()}}
+ if(run&&run.live){gunArt();g.textAlign='center';for(const f of run.fx){const a=(now()-f.t)/600;g.globalAlpha=1-a;g.fillStyle=f.h?'#ffe14f':'#fff';g.font=`700 ${f.h?24:18}px system-ui,sans-serif`;g.fillText(f.v,cx+f.x,cy-28-a*34)}g.globalAlpha=1;g.textAlign='left'}
+ const hot=now()<flash,s=run&&run.live?7+(1-az)*8+Math.hypot(vx,vy)*5+kick*4:7;g.strokeStyle=hot?'#ff4fd8':'#00e5ff';g.lineWidth=2.5;g.beginPath();for(const[x,y]of[[1,0],[-1,0],[0,1],[0,-1]]){g.moveTo(cx+x*s,cy+y*s);g.lineTo(cx+x*(s+11),cy+y*(s+11))}if(hot)for(const[x,y]of[[1,1],[-1,1],[1,-1],[-1,-1]]){g.moveTo(cx+x*8,cy+y*8);g.lineTo(cx+x*17,cy+y*17)}g.stroke();g.fillStyle=g.strokeStyle;g.fillRect(cx-1.5,cy-1.5,3,3)}
+function idle(){$('hl').textContent=$('hr').textContent='';$('tip').textContent=S.tab==='hq'?'':'Drag here to feel your turn speed'}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function bot(){let a,i=0;do{a=yaw+mx+(Math.random()<.5?-1:1)*rnd(4,26)}while(++i<12&&run.L.some(o=>Math.abs(wrap(o.a-a))<7));return{a,p:rnd(1,2.6),r:rnd(.55,1),hp:100,hit:0,v:rnd(-.007,.007)}}
+function start(k,fs){if(run)stop();S.tab='range';res='';yaw=pit=mx=vx=vy=jz=jv=kick=az=0;mz=1;ads=firing=crouch=false;const n=now();
+ if(k==='live'){const f=FEEL[S.gun.cls],m=meters(),mag=Math.round(f[3]*(1+(m[4]-BASE[S.gun.cls][4])/60));run={live:true,L:[],fx:[],sh:0,hi:0,ms:0,mh:0,hs:0,dn:0,end:n+45000,f,mag,am:mag,rl:0,rec:1.6-m[0]/85,asp:260-m[1]*1.6,mob:.6+m[2]/130};for(let i=0;i<4;i++)run.L.push(bot());scope=S.gun.cls==='Sniper'?8:S.gun.cls==='Marksman'?4:1;say('Both thumbs. Left moves, right aims.');$('view').className='live';ctl()}
+ else if(k==='track'){run={track:true,r:3.4,t:[8,2],end:n+15000,sum:0,tot:0};$('tip').textContent='Stay on the target';say('Little swipes, stay relaxed.')}
+ else{run={n:0,r:2.6,ratios:[],times:[],hold:0};$('tip').textContent='Swipe onto the target and hold it there';say('Swipe like you would in a match.');spawn()}
+ draw();if(k==='live')$('tip').textContent='';$('ex').hidden=false;scrollTo(0,0);if(fs){const v=$('view');v.classList.add('fs');v.requestFullscreen?.().then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})}
+ lt=n;const id=run;requestAnimationFrame(t=>tick(t,id))}
+function ctl(){const c=$('ctl');c.hidden=false;const q=clamp(W/700,.8,1.35);c.innerHTML=Object.keys(BTN).filter(k=>!S.hud[k].off).map(k=>btn(k,W,H,q)).join('');
+ for(const e of c.children){const k=e.dataset.b;
+ if(k==='stick'){const m=v=>{const b=e.getBoundingClientRect();let x=(v.clientX-b.left-b.width/2)/(b.width*.38),y=(v.clientY-b.top-b.height/2)/(b.width*.38);const l=Math.max(1,Math.hypot(x,y));vx=x/l;vy=y/l;e.firstChild.style.transform=`translate(${vx*b.width*.3}px,${vy*b.width*.3}px)`};let id=null;e.onpointerdown=v=>{id=v.pointerId;try{e.setPointerCapture(id)}catch(x){}m(v)};e.onpointermove=v=>{if(v.pointerId===id)m(v)};e.onpointerup=e.onpointercancel=()=>{id=null;vx=vy=0;e.firstChild.style.transform=''}}
+ else if(k[0]==='f'){e.onpointerdown=v=>{down(v);firing=true};e.onpointermove=aim;e.onpointerup=e.onpointercancel=v=>{up(v);firing=false}}
+ else e.onpointerdown=v=>{down(v);if(k==='ads')ads=!ads;if(k==='crouch')crouch=!crouch;if(k==='jump'&&jz===0)jv=.021;if(k==='reload')reload();if(k==='ads'||k==='crouch')e.setAttribute('aria-pressed',k==='ads'?ads:crouch)},e.onpointermove=aim,e.onpointerup=e.onpointercancel=up}}
+function reload(){if(run&&!run.rl&&run.am<run.mag){run.rl=now()+1500;boom(900,.08,.25)}}
+function shoot(){const f=run.f,n=now(),mv=Math.hypot(vx,vy)>.25,sp=(f[5]+(1-az)*(S.gun.cls==='Shotgun'?.3:1.3)+(mv?.5:0)+(jz>0?1:0))*(crouch?.75:1);shotAt=n;run.sh++;run.am--;if(mv)run.ms++;kick=1;boom({SMG:2600,Sniper:900,Shotgun:1100,LMG:1500}[S.gun.cls]||1900,S.gun.cls==='Sniper'?.35:.13,.3);
+ let any=false,head=false,dmg=0;for(let i=0;i<f[6];i++){const a=yaw+rnd(-sp,sp)*.5,p=pit+jz+rnd(-sp,sp)*.5;
+  const o=[...run.L].sort((x,y)=>y.r-x.r).find(o=>{const r=o.r*mz,dx=Math.abs(wrap(o.a-a-mx)),dy=o.p-p;return Math.hypot(dx,dy)<r||dy>0&&dy<r*8.6&&dx<r*1.7});
+  if(o){const hd=Math.hypot(wrap(o.a-a-mx),o.p-p)<o.r*mz;any=true;head||=hd;const d=f[4]*(hd?2:1);dmg+=d;o.hp-=d;o.hit=n+70;if(o.hp<=0){run.dn++;const ix=run.L.indexOf(o);if(ix>=0)run.L[ix]=bot();ping(1400);try{navigator.vibrate?.(25)}catch(e){}}}}
+ if(any){run.hi++;if(mv)run.mh++;if(head)run.hs++;flash=n+90;run.fx.push({t:n,v:dmg,h:head,x:rnd(-26,26)});ping(head?1050:760)}
+ const rz=run.rec*(crouch?.75:1)/Math.sqrt(zoomNow());pit=Math.min(24,pit+f[1]*rz);yaw+=rnd(-1,1)*f[2]*rz;if(!run.am)reload()}
+function live(dt){const n=now(),left=run.end-n;if(left<=0)return finishLive();mx+=vx*dt*.011*run.mob*(crouch?.55:1);mz=clamp(mz-vy*dt*.0005*run.mob,.7,1.8);az=clamp(az+(ads?1:-1)*dt/run.asp,0,1);kick=Math.max(0,kick-dt/110);jz+=jv*dt;jv-=dt*.00006;if(jz<=0&&jv<0)jz=jv=0;
+ run.fx=run.fx.filter(f=>n-f.t<600);for(const o of run.L){o.a+=o.v*dt;if(Math.random()<dt/2000)o.v*=-1}
+ if(run.rl&&n>run.rl){run.rl=0;run.am=run.mag}if(firing&&!run.rl&&run.am>0&&n-shotAt>run.f[0])shoot();
+ $('hl').textContent=`${run.dn} down, ${Math.ceil(left/1000)}s left`;$('hr').textContent=run.rl?'Reloading':`${run.am} / ${run.mag}`;scene();return true}
+const mark=k=>{S.days[today()]={...doneToday(),[k]:1};const o=S.log.find(l=>l.k===k);return o},put=(k,v)=>{const p=mark(k);S.log.unshift({k,v,b:S.cur.base});S.log.length=Math.min(12,S.log.length);return p};
+const nextD=()=>{const d=doneToday(),n=Object.keys(DR).find(k=>!d[k]);return n?`<button class="go" data-drill="${n}">Next: ${DR[n][0].toLowerCase()}</button>`:'<button class="go" data-go="hq">Warm-up done</button>'};
+function finishLive(){const o=run,st=o.sh-o.ms,ac=o.sh?Math.round(o.hi/o.sh*100):0,sa=st>7?Math.round((o.hi-o.mh)/st*100):null,ma=o.ms>7?Math.round(o.mh/o.ms*100):null,p=o.sh?put('live',ac):null;stop();
+ const gap=sa!==null&&ma!==null&&sa-ma>15;say(!o.sh?'No shots fired. Have another go when you fancy it.':gap?'You shoot straighter standing still. Tap the stick as you fire.':ac<35?'Shorter bursts. Let the gun settle.':'Nice one. Change one thing and run it back.');
+ res=`<p class="big">${o.sh?`${o.dn} down, ${ac}% accuracy`:'No shots fired'}</p>${p?`<p class="cmp">Last run was ${+p.v}% on base ${+p.b}</p>`:''}${o.sh?`<div class="lg"><span>Headshots</span><b>${o.hi?Math.round(o.hs/o.hi*100):0}% of hits</b></div><div class="lg"><span>Standing still</span><b>${sa===null?'Too few shots':sa+'%'}</b></div><div class="lg"><span>On the move</span><b>${ma===null?'Too few shots':ma+'%'}</b></div>`:''}<div class="row" style="margin-top:14px">${o.sh?nextD():''}<button class="alt" data-go="fix">Something felt off</button></div>`;draw();scrollTo(0,0)}
+function finishTrack(){const v=Math.round(run.sum/run.tot*100),p=put('track',v);stop();say(v>=65?'Boss, that. You stayed right on it.':v>=35?'Decent start. Keep the swipes small.':'Tricky one, this. A slower base can help you stay on.');res=`<p class="big">On target ${v}% of the time</p>${p?`<p class="cmp">Last run was ${+p.v}% on base ${+p.b}</p>`:''}<div class="row" style="margin-top:14px">${nextD()}<button class="alt" data-drill="track">Run it again</button></div>`;draw()}
+function stop(){run=null;firing=ads=crouch=false;vx=vy=mx=az=jz=jv=kick=0;mz=1;$('view').className='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('ctl').hidden=true;$('ctl').innerHTML='';$('ex').hidden=true;idle()}
+function spawn(){const s=Math.random()<.5?-1:1;run.t=[yaw+s*rnd(12,24),clamp(pit+rnd(-6,6),-8,12)];run.o=[yaw,pit];run.peak=0;run.first=true;run.at=now();run.hold=0;$('hl').textContent=`Target ${run.n+1} of 8`}
+const on=()=>Math.hypot(yaw-run.t[0],pit-run.t[1])<run.r;
+function tick(t,id){if(!run||run!==id)return;const dt=clamp(t-lt,0,50);lt=t;
+ if(run.live){if(live(dt))requestAnimationFrame(t=>tick(t,id));return}
+ if(run.track){const left=run.end-now();if(left<=0)return finishTrack();const q=(15000-left)/1000;run.t=[Math.sin(q*.9)*13+Math.sin(q*2.1)*4,2+Math.sin(q*1.4)*3];run.tot+=dt;if(on()){run.sum+=dt;flash=now()+60}$('hr').textContent=Math.ceil(left/1000)+'s'}
+ else{run.hold=on()?run.hold+dt:0;$('hr').textContent=((now()-run.at)/1000).toFixed(1)+'s';if(run.hold>260){if(run.first)measure();run.times.push((now()-run.at-260)/1000);flash=now()+180;ping(1000);if(++run.n===8)return finish();spawn()}}
+ scene();requestAnimationFrame(t=>tick(t,id))}
+const proj=()=>{const a=run.t[0]-run.o[0],b=run.t[1]-run.o[1];return((yaw-run.o[0])*a+(pit-run.o[1])*b)/(a*a+b*b)};
+function measure(){run.first=false;run.ratios.push(clamp(run.peak>1.1?run.peak:proj(),.3,1.7))}
+function finish(){const rs=run.ratios,a=[...rs].sort((x,y)=>x-y),m=(a[a.length-1>>1]+a[a.length>>1])/2,av=run.times.reduce((x,y)=>x+y,0)/8,b=S.cur.base,pv=put('flick',Math.round((m-1)*100));stop();const past=m>1.08,short=m<.92,pc=Math.round(Math.abs(m-1)*100),nb=Math.round(clamp(b*clamp(1/m,.9,1.1),10,300));
+ say(past?'Bit lively, that. Bring it down a touch.':short?"You're stopping short. Give it a bit more.":"That's sound. Your swipe matches your setup.");
+ res=`<p class="big">${past?`You go ${pc}% past the target`:short?`You stop ${pc}% short`:'Your swipes land on target'}</p><div id="bar"><i></i><i class="mid"></i>${rs.map(r=>`<span style="left:${clamp(50+(r-1)*100,1.5,98.5)}%"></span>`).join('')}<em style="left:0">Short</em><em style="left:50%;transform:translateX(-50%)">On target</em><em style="right:0">Past</em></div>${pv?`<p class="cmp">Last run: ${word(pv).toLowerCase()} on base ${+pv.b}</p>`:''}<p class="dim">Each pink mark is one first swipe. You took ${av.toFixed(1)} seconds on average to lock on. It guides feel and can't copy the game's exact speed.</p><div class="row" style="margin-top:14px">${past||short?`<button class="go" data-nb="${nb}">Change base from ${b} to ${nb}</button>`:nextD()}<button class="alt" data-drill="flick">Run it again</button></div>`;draw()}
+const P=new Map();
+function down(e){P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,d:0});try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}}
+function aim(e){const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y,l=Math.hypot(dx,dy),dt=Math.max(4,e.timeStamp-q.t);q.d+=l;
+ const a=S.cur.rotation==='speed'?.7+Math.min(.9,l/dt*.45):S.cur.rotation==='distance'?.7+Math.min(.8,q.d/W*.9):1,k=demo(firing?'firing':'camera',ads?scope:0)/126*.17*a;
+ yaw+=dx*k;pit=clamp(pit-dy*k*.82,-18,24);q.x=e.clientX;q.y=e.clientY;q.t=e.timeStamp;if(!run)scene();else if(run.first)run.peak=Math.max(run.peak,proj())}
+function up(e){P.delete(e.pointerId);if(run&&run.first&&Math.hypot(yaw-run.o[0],pit-run.o[1])>2)measure()}
+cv.onpointerdown=down;cv.onpointermove=aim;cv.onpointerup=cv.onpointercancel=up;$('view').oncontextmenu=e=>e.preventDefault();
+/* ---- share codes ---- */
+const enc=o=>'SYNC1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,''),dec=s=>{const m=String(s).match(/SYNC1\.([A-Za-z0-9+/]+)/);return m?clean(JSON.parse(decodeURIComponent(escape(atob(m[1]))))):null};
+const use=(o,m)=>{const old=snap(),l=S.lay;Object.assign(S,JSON.parse(JSON.stringify({cur:o.cur,gun:o.gun,hud:o.hud,name:o.name})));build=null;S.lay='My own';S.done={};draw();snack(m,()=>{Object.assign(S,old);S.lay=l;draw()})};
+async function copy(t,m){try{await navigator.clipboard.writeText(t);snack(m);return true}catch(e){snack('Copying was blocked here.');return false}}
+/* ---- events ---- */
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='base'||t.id==='fov'){S.cur[t.id]=+t.value;want();S.done={};$(t.id+'O').textContent=t.value;scene()}else if(t.dataset.at)S.gun.slots[t.dataset.at].n=t.value,save();else if(t.id==='go')S.gun.gun=t.value||'Other',save()});
+document.addEventListener('change',e=>{const t=e.target,G=S.gun;if(t.id==='base'||t.id==='fov')save();
+ else if(t.id==='gc'){G.cls=t.value;G.gun=GUNS[t.value][0];G.slots.forEach(x=>x.n='');draw()}else if(t.id==='gg'){G.gun=t.value;build=null;G.slots.forEach(x=>x.n='');draw()}
+ else if(t.id==='vf'&&t.files[0]){if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(t.files[0]);$('vd').src=vurl;$('vb').hidden=false;$('vd').onerror=()=>snack("This phone can't play that file here.")}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#lab')||b.closest('#ctl'))return;const d=b.dataset,G=S.gun,I=b.id,again=q=>document.querySelector(q)?.focus({preventScroll:true});
+ if(d.go)go(d.go);else if(d.drill)start(d.drill);
+ else if(d.p){const[k,v]=d.p.split(':');setCur({[k]:v});again(`[data-p="${d.p}"]`)}
+ else if(d.m){S.vm=d.m;draw()}else if(d.s){S.sec=d.s;draw()}else if(d.i){const k=dk(S.sec,d.i);S.done[k]=!S.done[k];draw()}
+ else if(d.nb)change({base:+d.nb},'Base is now '+d.nb);
+ else if(d.f){const f=FIX.find(x=>x[0]===d.f);change(f[3](S.cur),f[4]);say('Sorted. Give it a few runs before you change anything else.')}
+ else if(d.g){const old=JSON.stringify(G);G.goal=d.g;G.slots=plan(d.g).map(x=>({...x,n:JSON.parse(old).slots.find(y=>y.s===x.s)?.n||''}));draw();snack('Slots set for '+d.g.toLowerCase()+'.',()=>{S.gun=JSON.parse(old);draw()})}
+ else if(d.rb)getBuild(d.rb);
+ else if(d.rs){G.slots.splice(d.rs,1);draw()}else if(d.as){if(G.slots.length<5)G.slots.push({s:d.as,n:''});draw()}
+ else if(d.l){const o=S.hud,l=S.lay;S.hud=layout(d.l);S.lay=d.l;draw();snack('Buttons set to '+d.l+'.',()=>{S.hud=o;S.lay=l;draw()})}
+ else if(d.z){scope=+d.z;ads=true;document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('#ctl [data-b=ads]')?.setAttribute('aria-pressed',true)}
+ else if(d.w){mk=$('mk').value;const x=$('md').value;mwin=d.w==='1';draw();$('mk').value=mk;$('md').value=x}
+ else if(d.t){S.marks.push(d.t);const v=$('vd'),t=v.currentTime,r=v.playbackRate;draw();if(vurl){const n=$('vd');n.onloadedmetadata=()=>{n.currentTime=t;n.playbackRate=r}}snack('Tagged: '+TAGS[d.t].toLowerCase()+'.',()=>{S.marks.pop();draw()})}
+ else if(d.v){const v=$('vd');if(d.v==='b'||d.v==='f'){v.pause();v.currentTime=Math.max(0,v.currentTime+(d.v==='f'?1:-1)/30)}else{v.playbackRate=+d.v;v.play().catch(()=>{})}}
+ else if(d.load)use(S.pf[d.load],`Using ${S.pf[d.load].name}.`);
+ else if(d.del){const p=S.pf.splice(d.del,1)[0];draw();snack(`Deleted ${p.name}.`,()=>{const q=JSON.parse(JSON.stringify(p));delete q.gone;delete q.busy;q.id=null;S.pf.splice(d.del,0,q);draw();push(q)});drop(p)}
+ else if(I==='undoB'&&undo){const f=undo;undo=null;f();$('snack').hidden=true}
+ else if(I==='snd'){S.snd=!S.snd;save();b.textContent=S.snd?'Sound on':'Sound off'}
+ else if(I==='ex'){if(run&&run.live)finishLive();else{stop();draw()}}
+ else if(I==='fsB')start('live',true);else if(I==='stepB'){step=!step;draw()}
+ else if(I==='offB'){S.hud[selB].off=!S.hud[selB].off;S.lay='My own';draw()}
+ else if(I==='mir'){for(const k in S.hud)S.hud[k].x=100-S.hud[k].x;S.lay='My own';draw()}
+ else if(I==='clrT'){const o=S.marks;S.marks=[];draw();snack('Tags cleared.',()=>{S.marks=o;draw()})}
+ else if(I==='addM'){const k=$('mk').value,x=$('md').value;if(k===''||x===''){snack('Add your kills and deaths first.');return}S.ml.unshift({s:S.name+' (base '+S.cur.base+')',w:mwin,k:Math.round(num(k,0,200,0)),d:Math.round(num(x,0,200,0)),t:Date.now()});draw();snack('Match added.')}
+ else if(I==='undoM'){const m=S.ml.shift();draw();snack('Removed.',()=>{S.ml.unshift(m);draw()})}
+ else if(I==='saveB'){S.name=$('pn').value.trim().slice(0,24)||'Setup '+(S.pf.length+1);if(S.pf.length>=40){snack('That is 40 setups. Delete one first.');return}const p=snap();S.pf.unshift(p);draw();snack(`Saved ${S.name}.`);push(p)}
+ else if(I==='shB'){const c=enc(snap());$('shT').textContent=c;$('shT').hidden=false;copy(c,'Share code copied.')}
+ else if(I==='imB'){let o=null;try{o=dec($('im').value)}catch(x){}if(o)use(o,`Now using ${o.name}.`);else snack("That code doesn't look right. Copy the whole thing and try again.")}
+ else if(I==='reT'){calcErr=failed='';want();draw()}else if(I==='copyB'){if(!fresh())return;const vm=S.vm,t='RANDA.MKCOOL SYNC HQ\nBase '+S.cur.base+', field of view '+S.cur.fov+'\n'+(S.cur.mode==='both'?['mp','br']:[S.cur.mode]).map(m=>{S.vm=m;return'\n'+(m==='mp'?'MULTIPLAYER':'BATTLE ROYALE')+'\n'+secs().map(([k,l])=>l+'\n'+rows(k).map(r=>r.join(': ')).join('\n')).join('\n\n')}).join('\n');S.vm=vm;copy(t,'Copied all your settings.')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run){stop();draw();snack('Run stopped while you were away.')}});
+const ro=new ResizeObserver(()=>{scene();if(run&&run.live)ctl()});ro.observe(cv);
+async function enter(){$('gate').innerHTML='<h1>Checking your access</h1><p>One second.</p>';if(!tok)return OUT();
+ try{let r=await call('/auth/v1/user');if(r.status===401||r.status===403)return OUT();if(!r.ok)throw 0;uid=(await r.json()).id;
+  r=await call('/rest/v1/access_entitlements?select=tier,status&user_id=eq.'+encodeURIComponent(uid)+'&limit=1');if(!r.ok)throw 0;const e=(await r.json())[0];if(!e||e.tier!=='pro'||e.status!=='active')return LOCK()}
+ catch(e){return gate('Could not check your access','Check your connection, then try again.','',true)}
+ let j=null,p=null;try{j=JSON.parse(localStorage.getItem(KEY));p=JSON.parse(localStorage.getItem(PK))}catch(e){}
+ try{absorb(j)}catch(e){}if(p)S.cur=clean({cur:{...S.cur,...Object.fromEntries(INPUTS.filter(k=>p[k]!==undefined).map(k=>[k,p[k]]))}}).cur;if(S.cur.mode!=='both')S.vm=S.cur.mode;
+ open=true;$('gate').hidden=true;$('hub').hidden=false;$('snd').hidden=false;say(LINES[S.tab]);idle();draw();pull();catalog()}
+enter();
+})();
+</script>
+</body>
+</html>
