@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b0a1a">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zrvKAxlrfgyzrzWKO5a8BaR/R2XLuVVUGNqt1nZAvM8='; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src https://nnlckidhrsnodjulydpd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7UZSaI3eQ3ek4zzFAS8h4lEZtEbvKPbEnqVIHK1BdcU='; style-src 'unsafe-inline'; img-src 'self' data:; media-src blob:; connect-src https://nnlckidhrsnodjulydpd.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>Sync HQ | RANDA.MKCOOL Aim Sync</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png" type="image/png">
@@ -102,6 +102,7 @@ footer{font-size:13px;color:var(--dim);padding-bottom:20px}a{color:var(--cy)}
 'use strict';
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),num=(v,a,b,d)=>Number.isFinite(+v)?clamp(+v,a,b):d;
 /* ---- data ---- */
+const own=(o,v,d)=>Object.keys(o).find(k=>k===v)||d;
 const PICKS=[
 ['playstyle','How you play',3,[['aggressive','Aggressive','Push and flick'],['balanced','Balanced','Bit of both'],['tactical','Tactical','Hold and tap']]],
 ['mode','What you play',3,[['mp','Multiplayer'],['br','Battle Royale'],['both','Both']]],
@@ -141,8 +142,8 @@ const plan=g=>Object.keys(GOALS[g]).map(s=>({s,n:''}));
 let S={cur:{...DEF},gun:{cls:'Assault rifle',gun:'AK-47',goal:'Low recoil',slots:plan('Low recoil')},hud:layout('2 thumbs'),lay:'2 thumbs',tab:'hq',vm:'mp',sec:'camera',done:{},pf:[],log:[],ml:[],marks:[],days:{},snd:true,name:'My setup'};
 function clean(d){ // everything that comes from storage or a share code passes through here
  const o={},c=d.cur||{};o.cur={...DEF,base:Math.round(num(c.base,10,300,126)),fov:Math.round(num(c.fov,51,90,70)),fire:num(c.fire,.5,1.6,1),zoom:num(c.zoom,.4,1.6,1),gy:num(c.gy,.3,1.6,1)};
- for(const[k,,,l]of PICKS)if(l.some(x=>x[0]===c[k]))o.cur[k]=c[k];
- const g=d.gun||{},cls=GUNS[g.cls]?g.cls:'Assault rifle',goal=GOALS[g.goal]?g.goal:'Low recoil';let sl=(Array.isArray(g.slots)?g.slots:[]).filter(x=>x&&SLOTS[x.s]).slice(0,5).map(x=>({s:x.s,n:String(x.n||'').slice(0,40)}));sl=sl.filter((x,i)=>sl.findIndex(y=>y.s===x.s)===i);
+ for(const[k,,,l]of PICKS){const hit=l.find(x=>x[0]===c[k]);if(hit)o.cur[k]=hit[0]}
+ const g=d.gun||{},cls=own(GUNS,g.cls,'Assault rifle'),goal=own(GOALS,g.goal,'Low recoil');let sl=(Array.isArray(g.slots)?g.slots:[]).filter(x=>x&&own(SLOTS,x.s,'')).slice(0,5).map(x=>({s:own(SLOTS,x.s,''),n:String(x.n||'').slice(0,40)}));sl=sl.filter((x,i)=>sl.findIndex(y=>y.s===x.s)===i);
  o.gun={cls,goal,gun:String(g.gun||GUNS[cls][0]).slice(0,30),slots:sl.length?sl:plan(goal)};
  const h=d.hud||{};o.hud=layout('2 thumbs');for(const k in BTN)if(h[k])o.hud[k]={x:num(h[k].x,4,96,50),y:num(h[k].y,6,94,50),s:num(h[k].s,36,150,60),off:!!h[k].off};
  o.name=String(d.name||'Shared setup').slice(0,24);return o}
@@ -180,7 +181,7 @@ const FG={close:'Run and gun',balanced:'Low recoil',range:'Long range'};
 async function getBuild(f){const w=known();if(!w)return;const gun=S.gun.gun,mode=S.vm;document.querySelectorAll('[data-rb]').forEach(b=>b.disabled=true);try{const r=await call('/functions/v1/generate-gunsmith',{method:'POST',body:{weapon:w.key,mode,focus:f}});if(r.status===402)return LOCK();if(!r.ok)throw 0;const d=await r.json();if(S.gun.gun!==gun)return;const old=JSON.stringify(S.gun),ob=build;S.gun.goal=FG[f];S.gun.slots=clean({cur:{},gun:{cls:S.gun.cls,gun,goal:FG[f],slots:d.attachments.map(n=>({s:slotOf(n),n}))}}).gun.slots;build={gun,f,b:d.benefit,t:d.tradeoff,m:d.mode_note};draw();snack(d.focus_label+' build loaded.',()=>{S.gun=JSON.parse(old);build=ob;draw()})}catch(e){snack('That build could not load. Try again.');if(S.tab==='guns')draw()}}
 const KEY='RANDA_SYNC_HQ_V1',snap=()=>JSON.parse(JSON.stringify({cur:S.cur,gun:S.gun,hud:S.hud,name:S.name}));
 const arr=x=>Array.isArray(x)?x.slice(0,500):[];
-const absorb=j=>{if(j&&j.cur)S={...S,...j,...clean(j),pf:(Array.isArray(j.pf)?j.pf:[]).slice(0,60).map(x=>({...clean(x),id:isId(x&&x.id)?x.id:null})),log:arr(j.log),ml:arr(j.ml),marks:arr(j.marks).filter(m=>TAGS[m]),days:j.days&&typeof j.days==='object'?j.days:{},done:j.done&&typeof j.done==='object'?j.done:{},tab:TABS.some(t=>t[0]===j.tab)||SUB[j.tab]?j.tab:'hq'}};
+const absorb=j=>{if(j&&j.cur)S={...S,...j,...clean(j),pf:(Array.isArray(j.pf)?j.pf:[]).slice(0,60).map(x=>({...clean(x),id:isId(x&&x.id)?x.id:null})),log:arr(j.log).filter(l=>l&&DR[l.k]).map(l=>({k:own(DR,l.k,'live'),v:+l.v||0,b:+l.b||0})),ml:arr(j.ml).filter(m=>m&&m.s).map(m=>({s:String(m.s).slice(0,60),w:!!m.w,k:+m.k||0,d:+m.d||0,t:+m.t||0})),marks:arr(j.marks).map(m=>own(TAGS,m,'')).filter(Boolean),days:j.days&&typeof j.days==='object'?j.days:{},done:j.done&&typeof j.done==='object'?j.done:{},tab:(TABS.find(t=>t[0]===j.tab)||[])[0]||own(SUB,j.tab,'hq'),lay:own(LAY,j.lay,'My own'),vm:j.vm==='br'?'br':'mp',sec:(ALLSECS.find(x=>x[0]===j.sec)||ALLSECS[0])[0],snd:j.snd!==false}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(PK,JSON.stringify(ask()))}catch(e){}};
 let step=false,res='',selB='fireR',vurl=null,undo=null,sT,imp='',mk='',mwin=true;
 /* Server value, then any "Fix my aim" fine-tuning on top. While a new answer loads, the range keeps the last one in step with your base. */
@@ -207,7 +208,7 @@ function change(p,msg){const old={...S.cur},d=S.done;setCur(p);snack(msg+'.',()=
 const V={
 hq(){const d=doneToday(),n=streak(),g=S.gun;return`<div class="row" style="align-items:baseline"><h2 style="flex:1 0 auto">Today's warm-up</h2><p class="dim" style="text-align:right">${n?`${n} day${n>1?'s':''} in a row`:'About two minutes'}</p></div>
 <div class="plan">${Object.entries(DR).map(([k,[a,b]])=>`<button data-drill="${k}" class="${d[k]?'ok':''}">${a}<small>${d[k]?'Done':b}</small></button>`).join('')}</div>
-<h2>Your setup</h2><div class="kit"><button data-go="sync"><span>Aim</span><b>Base ${S.cur.base}, view ${S.cur.fov}</b></button><button data-go="guns"><span>Gun</span><b>${esc(g.gun)}, ${g.goal.toLowerCase()}</b></button><button data-go="hud"><span>Buttons</span><b>${S.lay}</b></button></div>
+<h2>Your setup</h2><div class="kit"><button data-go="sync"><span>Aim</span><b>Base ${S.cur.base}, view ${S.cur.fov}</b></button><button data-go="guns"><span>Gun</span><b>${esc(g.gun)}, ${g.goal.toLowerCase()}</b></button><button data-go="hud"><span>Buttons</span><b>${esc(S.lay)}</b></button></div>
 <button class="go full" data-drill="live">Play all three together</button>
 <div class="tools">${[['fix','Fix my aim','Tap what feels wrong'],['clips','Clip review','Slow it right down'],['log','Match log','See what wins for you'],['saved','Saved and shared','Swap setups by code']].map(([t,a,b])=>`<button data-go="${t}">${a}<small>${b}</small></button>`).join('')}</div>
 ${Object.keys(PATCH).length?`<h2>Season 11: what changed</h2><p class="dim">Winter Wasteland launched on 9 December 2026. Reported changes, checked 26 December. Exact values in the game may differ.</p>
@@ -264,7 +265,7 @@ function draw(){if(!open)return;save();want();$('app').innerHTML=`<section>${V[S
 function go(t){if(run)stop();S.tab=t;res='';$('snack').hidden=true;say(LINES[t]);idle();draw();scrollTo(0,0)}
 /* ---- button lab ---- */
 const R16=16/8.4;
-const btn=(k,W,H,q,sh)=>{const b=S.hud[k],s=b.s*q;return`<button class="pb${BTN[k][1]?' f':''}${k==='stick'?' st':''}" data-b="${k}" aria-label="${BN[k]}" style="left:${b.x}%;top:${b.y}%;width:${s}px;height:${s}px;font-size:${Math.max(10,Math.min(14,s*.24))}px">${k==='stick'?'<i></i>':sh?BTN[k][0][0]:BTN[k][0]}</button>`};
+const btn=(k,W,H,q,sh)=>{const b=S.hud[k],s=Number(b.s)*q,bx=Number(b.x),by=Number(b.y);return`<button class="pb${BTN[k][1]?' f':''}${k==='stick'?' st':''}" data-b="${k}" aria-label="${BN[k]}" style="left:${bx}%;top:${by}%;width:${s}px;height:${s}px;font-size:${Math.max(10,Math.min(14,s*.24))}px">${k==='stick'?'<i></i>':sh?BTN[k][0][0]:BTN[k][0]}</button>`};
 const labBtns=()=>Object.keys(BTN).filter(k=>!S.hud[k].off||k===selB).map(k=>btn(k,1,1,labQ(),1)).join('');
 const labQ=()=>Math.min(760,innerWidth-32)/760;
 function hudCheck(){const h=S.hud,on=Object.keys(BTN).filter(k=>!h[k].off),o=[];let hit=[];
@@ -372,21 +373,21 @@ async function copy(t,m){try{await navigator.clipboard.writeText(t);snack(m);ret
 /* ---- events ---- */
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='base'||t.id==='fov'){S.cur[t.id]=+t.value;want();S.done={};$(t.id+'O').textContent=t.value;scene()}else if(t.dataset.at)S.gun.slots[t.dataset.at].n=t.value,save();else if(t.id==='go')S.gun.gun=t.value||'Other',save()});
 document.addEventListener('change',e=>{const t=e.target,G=S.gun;if(t.id==='base'||t.id==='fov')save();
- else if(t.id==='gc'){G.cls=t.value;G.gun=GUNS[t.value][0];G.slots.forEach(x=>x.n='');draw()}else if(t.id==='gg'){G.gun=t.value;build=null;G.slots.forEach(x=>x.n='');draw()}
+ else if(t.id==='gc'){G.cls=own(GUNS,t.value,'Assault rifle');G.gun=GUNS[G.cls][0];G.slots.forEach(x=>x.n='');draw()}else if(t.id==='gg'){G.gun=t.value;build=null;G.slots.forEach(x=>x.n='');draw()}
  else if(t.id==='vf'&&t.files[0]){if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(t.files[0]);$('vd').src=vurl;$('vb').hidden=false;$('vd').onerror=()=>snack("This phone can't play that file here.")}});
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.closest('#lab')||b.closest('#ctl'))return;const d=b.dataset,G=S.gun,I=b.id,again=q=>document.querySelector(q)?.focus({preventScroll:true});
- if(d.go)go(d.go);else if(d.drill)start(d.drill);
+ if(d.go)go(own(V,d.go,'hq'));else if(d.drill)start(own(DR,d.drill,'live'));
  else if(d.p){const[k,v]=d.p.split(':');setCur({[k]:v});again(`[data-p="${d.p}"]`)}
- else if(d.m){S.vm=d.m;draw()}else if(d.s){S.sec=d.s;draw()}else if(d.i){const k=dk(S.sec,d.i);S.done[k]=!S.done[k];draw()}
+ else if(d.m){S.vm=d.m==='br'?'br':'mp';draw()}else if(d.s){S.sec=(ALLSECS.find(x=>x[0]===d.s)||ALLSECS[0])[0];draw()}else if(d.i){const k=dk(S.sec,d.i);S.done[k]=!S.done[k];draw()}
  else if(d.nb)change({base:+d.nb},'Base is now '+d.nb);
  else if(d.f){const f=FIX.find(x=>x[0]===d.f);change(f[3](S.cur),f[4]);say('Sorted. Give it a few runs before you change anything else.')}
- else if(d.g){const old=JSON.stringify(G);G.goal=d.g;G.slots=plan(d.g).map(x=>({...x,n:JSON.parse(old).slots.find(y=>y.s===x.s)?.n||''}));draw();snack('Slots set for '+d.g.toLowerCase()+'.',()=>{S.gun=JSON.parse(old);draw()})}
+ else if(d.g){const old=JSON.stringify(G);G.goal=own(GOALS,d.g,'Low recoil');G.slots=plan(G.goal).map(x=>({...x,n:JSON.parse(old).slots.find(y=>y.s===x.s)?.n||''}));draw();snack('Slots set for '+d.g.toLowerCase()+'.',()=>{S.gun=JSON.parse(old);draw()})}
  else if(d.rb)getBuild(d.rb);
- else if(d.rs){G.slots.splice(d.rs,1);draw()}else if(d.as){if(G.slots.length<5)G.slots.push({s:d.as,n:''});draw()}
- else if(d.l){const o=S.hud,l=S.lay;S.hud=layout(d.l);S.lay=d.l;draw();snack('Buttons set to '+d.l+'.',()=>{S.hud=o;S.lay=l;draw()})}
+ else if(d.rs){G.slots.splice(d.rs,1);draw()}else if(d.as){if(G.slots.length<5)G.slots.push({s:own(SLOTS,d.as,'Muzzle'),n:''});draw()}
+ else if(d.l){const o=S.hud,l=S.lay;S.lay=own(LAY,d.l,'2 thumbs');S.hud=layout(S.lay);draw();snack('Buttons set to '+d.l+'.',()=>{S.hud=o;S.lay=l;draw()})}
  else if(d.z){scope=+d.z;ads=true;document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x===b));document.querySelector('#ctl [data-b=ads]')?.setAttribute('aria-pressed',true)}
  else if(d.w){mk=$('mk').value;const x=$('md').value;mwin=d.w==='1';draw();$('mk').value=mk;$('md').value=x}
- else if(d.t){S.marks.push(d.t);const v=$('vd'),t=v.currentTime,r=v.playbackRate;draw();if(vurl){const n=$('vd');n.onloadedmetadata=()=>{n.currentTime=t;n.playbackRate=r}}snack('Tagged: '+TAGS[d.t].toLowerCase()+'.',()=>{S.marks.pop();draw()})}
+ else if(d.t){S.marks.push(own(TAGS,d.t,'past'));const v=$('vd'),t=v.currentTime,r=v.playbackRate;draw();if(vurl){const n=$('vd');n.onloadedmetadata=()=>{n.currentTime=t;n.playbackRate=r}}snack('Tagged: '+TAGS[d.t].toLowerCase()+'.',()=>{S.marks.pop();draw()})}
  else if(d.v){const v=$('vd');if(d.v==='b'||d.v==='f'){v.pause();v.currentTime=Math.max(0,v.currentTime+(d.v==='f'?1:-1)/30)}else{v.playbackRate=+d.v;v.play().catch(()=>{})}}
  else if(d.load)use(S.pf[d.load],`Using ${S.pf[d.load].name}.`);
  else if(d.del){const p=S.pf.splice(d.del,1)[0];draw();snack(`Deleted ${p.name}.`,()=>{const q=JSON.parse(JSON.stringify(p));delete q.gone;delete q.busy;q.id=null;S.pf.splice(d.del,0,q);draw();push(q)});drop(p)}
