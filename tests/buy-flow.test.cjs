@@ -29,6 +29,7 @@ function harness({ signedIn = false, paid = false, paymentReady = true } = {}) {
     CHECKOUT_URL: 'https://example.test/checkout', SUPABASE_KEY: 'public',
     location: { href: 'https://example.test/', assign: (url) => calls.push(url) },
     fetch: async (...args) => { calls.push(args); return { ok: true, json: async () => ({ url: 'https://example.test/stripe' }) }; },
+    CONSENT_VERSION: '2026-12-31',
     clearNotice() {}, notice() {}, snack() {},
   };
   vm.createContext(context);
@@ -95,6 +96,9 @@ test('signed-in checkout and verified access keep their existing gates', async (
   await app.context.startCheckout({ currentTarget: app.$('buyBtn') });
   assert.equal(app.calls.length, 2);
   assert.equal(app.calls[0][0], 'https://example.test/checkout');
+  const sent = JSON.parse(app.calls[0][1].body);
+  assert.equal(sent.instant_access_consent, true);
+  assert.equal(sent.consent_version, '2026-12-31');
   assert.equal(app.calls[1], 'https://example.test/stripe');
   assert.equal(app.$('app').classList.contains('show'), false);
 
@@ -102,9 +106,36 @@ test('signed-in checkout and verified access keep their existing gates', async (
   paid.context.renderAccess();
   assert.equal(paid.$('app').classList.contains('show'), true);
   assert.equal(paid.$('buyBtn').disabled, true);
+  assert.equal(paid.$('unlockCard').classList.contains('hidden'), true);
+  assert.equal(paid.$('heroFlow').classList.contains('hidden'), true);
 
   const unavailable = harness({ paymentReady: false });
   unavailable.context.renderAccess();
   assert.equal(unavailable.$('buyBtn').disabled, true);
   assert.equal(unavailable.$('paywallBuyBtn').disabled, true);
+});
+
+test('results show Setup Match, never the old score, and include every setting', () => {
+  const src = ['table', 'moreGroups', 'moreSettings', 'escapeHtml', 'renderMatrix', 'configText']
+    .map((name) => page.match(new RegExp(`^  function ${name}\\(.*$`, 'm'))[0]).join('\n');
+  const nodes = {};
+  const $ = (id) => nodes[id] ||= { value: '1', classes: new Set(), selectedOptions: [{ text: 'Fixed Speed' }],
+    classList: { toggle: (n, on) => on ? nodes[id].classes.add(n) : nodes[id].classes.delete(n) } };
+  const rows = [{ scope: 'Standard', camera: 10, firing: 9, gyroscope: 0 }];
+  const vertical = [{ label: 'Vertical Turning Sensitivity', value: 8 }];
+  const full = { rotation: [{ label: 'Selected Rotation Value', value: 77 }, { label: 'Fixed Speed Rotation Value', value: 77 }],
+    fov: [{ label: 'FOV (FPP)', value: 90 }], free_view: [{ label: '<b>Free</b>', value: 55 }],
+    camera: vertical, firing: vertical, gyroscope: vertical, gyroscope_firing: [{ label: 'Standard', value: 'OFF' }] };
+  const ctx = { $, isPro: true, inputPayload: () => ({ base: 1, fov: 1 }), lastResult: { sync_score: 97, multiplayer: rows, battle_royale: null } };
+  vm.createContext(ctx);
+  vm.runInContext(src, ctx);
+  ctx.renderMatrix(ctx.lastResult);
+  assert.equal(nodes.scoreLabel.classes.has('hidden'), true, 'old score is not shown');
+  assert.doesNotMatch(ctx.configText(), /97/);
+  ctx.lastResult = { ...ctx.lastResult, setup_match: 0, full_config: { multiplayer: full } };
+  ctx.renderMatrix(ctx.lastResult);
+  assert.equal(nodes.scoreLabel.textContent, 'SETUP MATCH 0 / 100');
+  assert.match(nodes.matrix.innerHTML, /MORE MULTIPLAYER SETTINGS/);
+  assert.doesNotMatch(nodes.matrix.innerHTML, /<b>Free/);
+  assert.match(ctx.configText(), /MULTIPLAYER ROTATION\nRotation Value: 77/);
 });
