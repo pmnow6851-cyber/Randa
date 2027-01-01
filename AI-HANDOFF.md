@@ -71,7 +71,8 @@ Current state:
 - backend is active
 - request size and per-user throttling protections exist
 - generated RANDA build codes must not be presented as native CODM import codes
-- customer-facing web/Android Gunsmith UI is not yet canonical production
+- customer-facing web Gunsmith UI is part of Sync HQ (`hq.html`), which checks paid entitlement and calls the protected engines
+- customer-facing Android Gunsmith UI is not yet canonical production
 
 Integrate Gunsmith only through reviewed changes that preserve the existing authentication, payment, privacy and calculation boundaries.
 

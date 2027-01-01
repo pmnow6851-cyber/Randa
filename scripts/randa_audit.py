@@ -79,7 +79,7 @@ FORBIDDEN_TRACKED_NAME_PATTERNS = (
     re.compile(r"(^|/)(?:key\.properties|service-account[^/]*\.json|firebase-admin[^/]*\.json|credentials[^/]*\.json|client_secret[^/]*\.json|google-services\.json|GoogleService-Info\.plist)$", re.I),
 )
 
-PROTECTED_CLIENT_FILES = ("index.html", "flutter_app/lib/main.dart", "service-worker.js")
+PROTECTED_CLIENT_FILES = ("index.html", "hq.html", "flutter_app/lib/main.dart", "service-worker.js")
 PROTECTED_CLIENT_LOGIC_PATTERNS = {
     "scope coefficient": re.compile(r"\bscope[_\s-]?(?:multiplier|factor|coefficient)s?\b", re.I),
     "camera coefficient": re.compile(r"\bcamera[_\s-]?(?:multiplier|factor|coefficient)s?\b", re.I),

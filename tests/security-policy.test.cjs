@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const root=path.join(__dirname,'..');
-const pages=['index.html','support.html','delete-account.html','warm-up.html','unlock/index.html','updates/index.html'];
+const pages=['index.html','hq.html','support.html','delete-account.html','warm-up.html','unlock/index.html','updates/index.html'];
 function read(rel){return fs.readFileSync(path.join(root,rel),'utf8')}
 function cspOf(html){return html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1]||''}
 
