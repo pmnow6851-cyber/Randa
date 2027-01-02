@@ -37,15 +37,22 @@ test('account feedback is visible beside the form and announced', () => {
   assert.match(page, /id="passwordResetForm"[\s\S]*?id="authNotice" class="notice" role="status" aria-live="polite"/);
 });
 
-test('sign-up requests the canonical redirect and explains confirmation without enumerating accounts', async () => {
-  const app = harness();
+test('sign-up uses the shop account endpoint and never grants paid access', async () => {
+  const app = harness({ response: { ok: true, status: 200, json: async () => ({ created: true }) } });
   await app.context.signUp();
-  assert.equal(app.calls[0][0], '/auth/v1/signup?redirect_to=' + encodeURIComponent('https://pmnow6851-cyber.github.io/Randa/'));
+  assert.equal(app.calls[0][0], '/functions/v1/create-account');
   assert.deepEqual(JSON.parse(app.calls[0][1].body), { email: 'buyer@example.test', password: 'strong-password' });
-  assert.match(app.messages.at(-1).message, /confirmation email.*already registered/i);
-  assert.ok(app.calls.some(([name]) => name === 'resend'));
+  assert.match(app.messages.at(-1).message, /account created.*sign in/i);
   assert.equal(app.elements.signUpBtn.disabled, false);
   assert.equal(app.context.isPro, false);
+
+  const taken = harness({ response: { ok: false, status: 409, json: async () => ({ code: 'email_exists' }) } });
+  await taken.context.signUp();
+  assert.match(taken.messages.at(-1).message, /already registered/i);
+
+  const busy = harness({ response: { ok: false, status: 429, json: async () => ({ code: 'over_request_rate_limit' }) } });
+  await busy.context.signUp();
+  assert.match(busy.messages.at(-1).message, /wait 10 minutes/i);
 });
 
 test('sign-up reports a signed-in account only after restoring its session', async () => {
